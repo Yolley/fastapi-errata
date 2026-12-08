@@ -1,10 +1,7 @@
 name: CI
 
-# Everything that executes code from this repository or its dependencies (build scripts, proc macros, tests) runs
-# here, and nothing here holds a credential: no secrets, no `id-token`, a read-only token that is not persisted.
-# Publishing lives in publish.yml, which calls this workflow and only ever touches the artifacts it produced.
-#
-# Every action is pinned to a full commit SHA (the tag is in the trailing comment); dependabot proposes updates.
+# Runs all repository and dependency code, and holds no credential. publish.yml calls it and only uploads its
+# artifacts. Actions are pinned to commit SHAs; dependabot proposes updates.
 
 on:
   push:

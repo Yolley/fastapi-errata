@@ -1,18 +1,10 @@
 name: Publish
 
-# Releases `fastapi-errata` to PyPI when a `v*` tag is pushed, through PyPI trusted publishing: the job proves its
-# identity with a short-lived OIDC token, so no API token is stored anywhere.
+# Publishes to PyPI on a `v*` tag by trusted publishing (OIDC, no stored token).
+# PyPI setup, once: add this repository as a publisher with workflow `publish.yml` and environment `pypi`.
 #
-# One-time setup on PyPI (project settings → Publishing, or a "pending publisher" before the first release):
-#   owner and repository of this repo, workflow `publish.yml`, environment `pypi`.
-#
-# Build and publish are separated on purpose:
-#   - `ci` (ci.yml) compiles and tests. It runs dependency code (build scripts, proc macros) and holds no credential.
-#   - `publish` is the only job that can obtain the OIDC token, and runs no code from this repository or its
-#     dependencies: it does not check the repository out, it downloads the artifacts `ci` built and uploads them.
-#     A compromised build dependency therefore cannot publish.
-#   The publish job must stay in this file: PyPI matches the workflow that requests the token, and does not accept
-#   one requested from inside a reusable workflow.
+# `ci` builds with no credential; `publish` holds the only one and runs no repository code. Keep the publish job in
+# this file: PyPI rejects a token requested from inside a reusable workflow.
 
 on:
   push:
