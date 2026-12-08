@@ -147,19 +147,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
-name = "errata-cli"
+name = "errata"
 version = "0.1.0"
 dependencies = [
- "errata-core",
  "lexopt",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "errata-core"
-version = "0.1.0"
-dependencies = [
  "memchr",
  "ruff_python_ast",
  "ruff_python_parser",
@@ -174,11 +165,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "errata-py"
+name = "errata-python"
 version = "0.1.0"
 dependencies = [
- "errata-cli",
- "errata-core",
+ "errata",
  "pyo3",
  "serde_json",
 ]

@@ -1,6 +1,6 @@
 """Error patterns (spec §4.8): the grammar shared by `ignore`, pragmas and the scanner configuration.
 
-The Rust implementation must agree on every input; `tests/python/fixtures/pattern_cases.json` is the shared table.
+The Rust implementation must agree on every input; `tests/fixtures/pattern_cases.json` is the shared table.
 """
 
 import logging

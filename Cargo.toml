@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/errata-core", "crates/errata-cli", "crates/errata-py"]
-default-members = ["crates/errata-core", "crates/errata-cli"]
+members = ["crates/errata", "crates/errata-python"]
+default-members = ["crates/errata"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,8 +13,7 @@ publish = false
 # Dependency policy: every version in Cargo.lock must be at least 14 days old when it is adopted
 # (`make deps-audit` checks this). Bump with `make deps-update`, which resolves against a cutoff date.
 [workspace.dependencies]
-errata-core = { path = "crates/errata-core" }
-errata-cli = { path = "crates/errata-cli" }
+errata = { path = "crates/errata" }
 
 lexopt = "0.3.2"
 memchr = "2.8.3"

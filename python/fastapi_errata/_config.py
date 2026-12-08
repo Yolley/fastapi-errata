@@ -1,7 +1,7 @@
 """The few configuration values the Python layer needs before a scan: where the map is, and the scan budget.
 
-The scanner reads the configuration itself; this module only mirrors its file lookup (`crates/errata-core/src/
-config_file.rs`) for `output` and `timeout-ms`, and gives up silently: a file it cannot read is one the scanner
+The scanner reads the configuration itself; this module only mirrors its file lookup (`crates/errata/src/
+config/file.rs`) for `output` and `timeout-ms`, and gives up silently: a file it cannot read is one the scanner
 reports on, and a missing value falls back to its default.
 """
 

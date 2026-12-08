@@ -1,6 +1,6 @@
 """The error map (format v1) as light read-only containers, and the scan report that wraps it.
 
-The JSON contract is `crates/errata-core/src/model.rs`. Loading is `json.load` plus one small object per *error*;
+The JSON contract is `crates/errata/src/model.rs`. Loading is `json.load` plus one small object per *error*;
 the `functions` table stays the plain dict the decoder built, because a production map has far more functions than
 any one application ever looks up.
 """

@@ -27,7 +27,7 @@ test: test-rust test-python  ## Run every test
 
 .PHONY: test-rust
 test-rust:  ## Rust unit tests and the analysis corpus
-	cargo test --workspace --exclude errata-py --locked
+	cargo test --workspace --exclude errata-python --locked
 
 .PHONY: test-python
 test-python: develop  ## Tests of the Python layer, against the real extension
@@ -35,7 +35,7 @@ test-python: develop  ## Tests of the Python layer, against the real extension
 
 .PHONY: build
 build:  ## Release build of the `errata` binary
-	cargo build --release --locked -p errata-cli
+	cargo build --release --locked -p errata
 
 .PHONY: develop
 develop:  ## Build the extension into the local virtualenv

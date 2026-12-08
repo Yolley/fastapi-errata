@@ -37,7 +37,7 @@ jobs:
           rustflags: ""
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --exclude errata-py --locked
+      - run: cargo test --workspace --exclude errata-python --locked
 
   python:
     name: Python ${{ matrix.python }} (ruff, mypy, pytest)

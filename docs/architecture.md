@@ -34,17 +34,19 @@ Documentation never blocks a build or a launch.
 ## 2. Layout
 
 ```
-crates/errata-core     the analysis: scan()
-crates/errata-cli      the errata command
-crates/errata-py       the extension fastapi_errata._native
-python/fastapi_errata  the FastAPI integration, stdlib only
-tests/corpus           analysis cases with expected maps
-tests/python           tests of the Python layer
+crates/errata           the analysis (scan()) and the errata command
+  src/scan              files to facts: discovery, guard, extraction
+  src/resolve           names, types, classes
+  src/graph             call graph, propagation, explanations
+  tests/corpus          analysis cases with expected maps
+crates/errata-python    the extension fastapi_errata._native
+python/fastapi_errata   the FastAPI integration, stdlib only
+tests                   tests of the Python layer
 ```
 
 ## 3. Output (v1)
 
-The contract is `crates/errata-core/src/model.rs`.
+The contract is `crates/errata/src/model.rs`.
 
 ```json
 {
@@ -203,7 +205,7 @@ otherwise it **swallows**. Handlers decide **in order**: the first one that incl
 ### 4.8 Ignoring errors
 
 One grammar for `ignore`, pragmas and the Python API; the Rust and Python implementations agree on every input
-(`tests/python/fixtures/pattern_cases.json`). A pattern is trimmed; a trailing `+` is the subclass flag.
+(`tests/fixtures/pattern_cases.json`). A pattern is trimmed; a trailing `+` is the subclass flag.
 
 | Pattern | Matches |
 |---|---|

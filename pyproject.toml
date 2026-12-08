@@ -35,7 +35,7 @@ dev = [
 ]
 
 [tool.maturin]
-manifest-path = "crates/errata-py/Cargo.toml"
+manifest-path = "crates/errata-python/Cargo.toml"
 module-name = "fastapi_errata._native"
 python-source = "python"
 locked = true
@@ -52,7 +52,7 @@ line-length = 120
 target-version = "py311"
 src = ["python", "tests"]
 # Analysis inputs of the scanner: deliberately unformatted, sometimes unparsable. Never format or lint them.
-extend-exclude = ["tests/corpus"]
+extend-exclude = ["crates/errata/tests/corpus"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PT", "RUF", "PL", "S", "D"]
@@ -83,10 +83,10 @@ strict = true
 files = ["python/fastapi_errata"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/python"]
+testpaths = ["tests"]
 # The extension is not needed for most tests: they import the pure-Python package straight from the source tree,
 # and the sample application from its own directory, under the same module names the scanner assigns it.
-pythonpath = ["python", "tests/python"]
+pythonpath = ["python", "tests"]
 addopts = "-q"
 filterwarnings = [
     # errata must not warn; dependencies' deprecations differ per FastAPI generation and are only reported.

@@ -1,4 +1,4 @@
-# Type stub of the PyO3 extension built from crates/errata-py; keep in step with its `#[pyfunction]`s.
+# Type stub of the PyO3 extension built from crates/errata-python; keep in step with its `#[pyfunction]`s.
 import os
 
 __version__: str
