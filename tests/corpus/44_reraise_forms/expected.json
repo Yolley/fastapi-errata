@@ -1,0 +1,32 @@
+{
+  "description": "Bare raise and raise of the handler's own bound name (also with from, also from a nested handler) re-raise and mask nothing; any other handler body swallows; a re-raise contributes nothing new (4.5, 4.7).",
+  "functions": {
+    "app.views:bare_reraise": [
+      "NotFound"
+    ],
+    "app.views:named_reraise": [
+      "NotFound"
+    ],
+    "app.views:named_reraise_from_none": [
+      "NotFound"
+    ],
+    "app.views:conditional_reraise": [
+      "NotFound",
+      "Conflict",
+      "Gone"
+    ],
+    "app.views:translate": [
+      "Conflict"
+    ],
+    "app.views:outer_name_in_inner_handler": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:bare_raise_outside_handler",
+    "app.views:raise_of_alias",
+    "app.views:reraise_only_in_nested_function",
+    "app.views:reraise_only_in_nested_function.<locals>.callback",
+    "app.views:swallow"
+  ]
+}

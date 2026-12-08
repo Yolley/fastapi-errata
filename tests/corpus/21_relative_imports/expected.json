@@ -1,0 +1,30 @@
+{
+  "description": "Relative imports of one, two and three dots resolve against the importing module's package, and in a package __init__ '.' is the package itself (4.3).",
+  "functions": {
+    "app.api:api_entry": [
+      "Conflict"
+    ],
+    "app.api.shared:shared_check": [
+      "Conflict"
+    ],
+    "app.api.v1.helpers:check": [
+      "Gone"
+    ],
+    "app.api.v1.handlers:via_sibling_module": [
+      "Gone"
+    ],
+    "app.api.v1.handlers:via_parent_module": [
+      "Conflict"
+    ],
+    "app.api.v1.handlers:via_parent_name": [
+      "BadRequest"
+    ],
+    "app.api.v1.handlers:via_grandparent": [
+      "NotFound"
+    ],
+    "app.api.v1.handlers:via_alias": [
+      "Gone"
+    ]
+  },
+  "absent": []
+}

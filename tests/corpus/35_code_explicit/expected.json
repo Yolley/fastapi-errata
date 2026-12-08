@@ -1,0 +1,62 @@
+{
+  "description": "With the default code-style none, code comes only from code-attrs (CODE, then code), inherited or through a constant; otherwise it is null, and always null for inline errors (4.4, 7).",
+  "errors": {
+    "NoCode": {
+      "code": null
+    },
+    "ExplicitCode": {
+      "code": "EXPLICIT_CODE"
+    },
+    "LowerCode": {
+      "code": "lower_code"
+    },
+    "BothCodes": {
+      "code": "FIRST_CHOICE"
+    },
+    "CodeFromConstant": {
+      "code": "QUOTA_EXCEEDED"
+    },
+    "InheritsCode": {
+      "code": "EXPLICIT_CODE",
+      "detail": "Inherits code"
+    },
+    "FStringCode": {
+      "code": null
+    },
+    "400:Inline": {
+      "status": 400,
+      "detail": "Inline",
+      "code": null,
+      "module": null,
+      "name": null,
+      "bases": []
+    }
+  },
+  "functions": {
+    "app.views:raise_no_code": [
+      "NoCode"
+    ],
+    "app.views:raise_explicit_code": [
+      "ExplicitCode"
+    ],
+    "app.views:raise_lower_code": [
+      "LowerCode"
+    ],
+    "app.views:raise_both_codes": [
+      "BothCodes"
+    ],
+    "app.views:raise_code_from_constant": [
+      "CodeFromConstant"
+    ],
+    "app.views:raise_inherits_code": [
+      "InheritsCode"
+    ],
+    "app.views:raise_f_string_code": [
+      "FStringCode"
+    ],
+    "app.views:inline": [
+      "400:Inline"
+    ]
+  },
+  "absent": []
+}

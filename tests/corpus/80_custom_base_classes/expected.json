@@ -1,0 +1,50 @@
+{
+  "description": "base-classes replaces the defaults: it may name a scanned class (whose own calls are inline errors and whose handlers mask everything) or another framework's exception; FastAPI classes stop counting. A configured base class's own __init__ is the base initializer, not part of a subclass's initializer chain, so QuotaExceeded's fields come from its class attributes; an inline call of a custom base class with the detail omitted has a null detail, not a reason phrase (4.4, 4.5, 7).",
+  "errors": {
+    "QuotaExceeded": {
+      "status": 429,
+      "detail": "Quota exceeded",
+      "module": "app.lib.exceptions",
+      "bases": [
+        "app.lib.exceptions:ServiceError"
+      ]
+    },
+    "LitestarStyle": {
+      "status": 403,
+      "detail": "Litestar style",
+      "bases": []
+    },
+    "503:?": {
+      "status": 503,
+      "detail": null,
+      "module": null,
+      "name": null
+    },
+    "409:?": {
+      "status": 409,
+      "detail": null
+    }
+  },
+  "functions": {
+    "app.views:quota": [
+      "QuotaExceeded"
+    ],
+    "app.views:base_inline": [
+      "503:Down for maintenance"
+    ],
+    "app.views:litestar": [
+      "LitestarStyle"
+    ],
+    "app.views:base_inline_no_detail": [
+      "503:?"
+    ],
+    "app.views:litestar_inline_no_detail": [
+      "409:?"
+    ]
+  },
+  "absent": [
+    "app.views:catches_base",
+    "app.views:fastapi_inline",
+    "app.views:fastapi_style"
+  ]
+}

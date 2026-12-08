@@ -1,0 +1,1 @@
+base-classes = ["app.lib.exceptions.ServiceError", "litestar.exceptions.HTTPException"]

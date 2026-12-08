@@ -1,0 +1,19 @@
+{
+  "description": "A site is guarded by every enclosing try in the same function: inner and outer handlers combine, a handler body is guarded only by the try statements around its own try, and else blocks stay unguarded (4.7).",
+  "functions": {
+    "app.views:inner_swallows_outer_reraises": [
+      "Conflict"
+    ],
+    "app.views:handler_body_not_guarded_by_own_try": [
+      "NotFound"
+    ],
+    "app.views:inner_try_in_outer_else": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:inner_handler_inside_outer_body",
+    "app.views:inner_reraises_outer_swallows",
+    "app.views:nested_both_masked"
+  ]
+}

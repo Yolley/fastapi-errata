@@ -1,0 +1,3 @@
+include = ["app"]
+code-style = "screaming-snake"
+swallowing-decorators = ["shared_observability.decorators.suppress_and_log"]

@@ -1,0 +1,12 @@
+{
+  "description": "Cyclic import chains that never reach a definition resolve to nothing, without hanging, and do not disturb the rest of the module (4.3).",
+  "functions": {
+    "app.a:healthy": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.a:uses_phantom",
+    "app.pkg.mod:call_thing"
+  ]
+}

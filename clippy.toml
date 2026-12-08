@@ -1,0 +1,8 @@
+# Tests may panic; production code may not (see [workspace.lints.clippy] in Cargo.toml).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+doc-valid-idents = ["CPython", "PyO3", "FastAPI", "OpenAPI", "PyPI", ".."]

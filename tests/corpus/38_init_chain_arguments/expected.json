@@ -1,0 +1,193 @@
+{
+  "description": "Initializer chain argument forms: a constant decides; self.X, cls.X, type(self).X and self.__class__.X read attribute X along the linearization (any attribute name); a parameter with a default gives the default as status and a null detail; a parameter without default, a local variable or an expression leave the status unresolved (class left out, no fall-back to class attributes) and the detail null; positional arguments after self; status names imported inside __init__; <Base>.__init__(self, ...) for the framework base and for a scanned parent; a call that is not a base initializer ends the chain (4.4).",
+  "errors": {
+    "ConstantKeyword": {
+      "status": 404,
+      "detail": "Gone for good",
+      "detail_hint": null
+    },
+    "SelfAttr": {
+      "status": 409,
+      "detail": "Via self"
+    },
+    "SelfAttrSub": {
+      "status": 423,
+      "detail": "Via self"
+    },
+    "ClsAttr": {
+      "status": 410,
+      "detail": "Via cls"
+    },
+    "TypeOfSelf": {
+      "status": 403,
+      "detail": "Via type(self)"
+    },
+    "TypeOfSelfSub": {
+      "status": 403,
+      "detail": "Subclass via type(self)"
+    },
+    "ParamDefault": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": null
+    },
+    "ParamDefaultConstantName": {
+      "status": 418,
+      "detail": "Teapot by default"
+    },
+    "KeywordOnlyParamDefault": {
+      "status": 404,
+      "detail": null
+    },
+    "LocalVariableDetail": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": null
+    },
+    "Positional": {
+      "status": 409,
+      "detail": "Both positional"
+    },
+    "PositionalStatusOnly": {
+      "status": 404,
+      "detail": "From the attribute"
+    },
+    "PositionalAndKeyword": {
+      "status": 410,
+      "detail": "Mixed"
+    },
+    "PositionalSelfAttrs": {
+      "status": 429,
+      "detail": "Positional self attributes"
+    },
+    "StatusImportedInside": {
+      "status": 404,
+      "detail": "Imported inside"
+    },
+    "BareStatusImportedInside": {
+      "status": 423,
+      "detail": "Bare name imported inside"
+    },
+    "ConstantImportedInside": {
+      "status": 418,
+      "detail": "Module constant imported inside"
+    },
+    "ExplicitBaseInit": {
+      "status": 404,
+      "detail": "Explicit base init"
+    },
+    "ExplicitBasePositional": {
+      "status": 409,
+      "detail": "Explicit base positional"
+    },
+    "DottedBaseInit": {
+      "status": 403,
+      "detail": "Dotted base init"
+    },
+    "ExplicitParentInit": {
+      "status": 410,
+      "detail": "Explicit parent init"
+    },
+    "SkipsParentToFramework": {
+      "status": 401,
+      "detail": "Skips the parent"
+    },
+    "TwoArgumentSuper": {
+      "status": 404,
+      "detail": "Two-argument super"
+    },
+    "NotABaseInitCall": {
+      "status": 400,
+      "detail": "Attribute after a non-base call"
+    },
+    "DunderClass": {
+      "status": 400,
+      "detail": "Via __class__"
+    }
+  },
+  "functions": {
+    "app.views:raise_constant_keyword": [
+      "ConstantKeyword"
+    ],
+    "app.views:raise_self_attr": [
+      "SelfAttr"
+    ],
+    "app.views:raise_self_attr_sub": [
+      "SelfAttrSub"
+    ],
+    "app.views:raise_cls_attr": [
+      "ClsAttr"
+    ],
+    "app.views:raise_type_of_self": [
+      "TypeOfSelf"
+    ],
+    "app.views:raise_type_of_self_sub": [
+      "TypeOfSelfSub"
+    ],
+    "app.views:raise_param_default": [
+      "ParamDefault"
+    ],
+    "app.views:raise_param_default_constant_name": [
+      "ParamDefaultConstantName"
+    ],
+    "app.views:raise_keyword_only_param_default": [
+      "KeywordOnlyParamDefault"
+    ],
+    "app.views:raise_local_variable_detail": [
+      "LocalVariableDetail"
+    ],
+    "app.views:raise_positional": [
+      "Positional"
+    ],
+    "app.views:raise_positional_status_only": [
+      "PositionalStatusOnly"
+    ],
+    "app.views:raise_positional_and_keyword": [
+      "PositionalAndKeyword"
+    ],
+    "app.views:raise_positional_self_attrs": [
+      "PositionalSelfAttrs"
+    ],
+    "app.views:raise_status_imported_inside": [
+      "StatusImportedInside"
+    ],
+    "app.views:raise_bare_status_imported_inside": [
+      "BareStatusImportedInside"
+    ],
+    "app.views:raise_constant_imported_inside": [
+      "ConstantImportedInside"
+    ],
+    "app.views:raise_explicit_base_init": [
+      "ExplicitBaseInit"
+    ],
+    "app.views:raise_explicit_base_positional": [
+      "ExplicitBasePositional"
+    ],
+    "app.views:raise_dotted_base_init": [
+      "DottedBaseInit"
+    ],
+    "app.views:raise_explicit_parent_init": [
+      "ExplicitParentInit"
+    ],
+    "app.views:raise_skips_parent_to_framework": [
+      "SkipsParentToFramework"
+    ],
+    "app.views:raise_two_argument_super": [
+      "TwoArgumentSuper"
+    ],
+    "app.views:raise_not_a_base_init_call": [
+      "NotABaseInitCall"
+    ],
+    "app.views:raise_dunder_class": [
+      "DunderClass"
+    ]
+  },
+  "absent": [
+    "app.views:raise_expression_status",
+    "app.views:raise_local_variable_status",
+    "app.views:raise_param_default_none",
+    "app.views:raise_param_no_default",
+    "app.views:raise_self_attr_annotation_only",
+    "app.views:raise_self_attr_unbound"
+  ]
+}

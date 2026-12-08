@@ -1,0 +1,83 @@
+{
+  "description": "A raising parameter's argument may be an error class, a call of one or an inline base-class call (also as the parameter default); anything else, a local variable included, contributes nothing. The contribution is a site on the line where the call starts: guards around the call and pragmas on that line apply; a pragma on the raise line or the def line of the callee filters what any caller receives (4.5, 4.6, 4.7, 4.8).",
+  "errors": {
+    "418:Inline argument": {
+      "status": 418,
+      "detail": "Inline argument",
+      "name": null
+    },
+    "404:Not Found": {
+      "status": 404,
+      "detail": "Not Found"
+    },
+    "404:Default inline": {
+      "status": 404,
+      "detail": "Default inline"
+    }
+  },
+  "functions": {
+    "app.views:class_argument": [
+      "NotFound"
+    ],
+    "app.views:instance_argument": [
+      "Conflict"
+    ],
+    "app.views:instance_with_message": [
+      "Gone"
+    ],
+    "app.views:inline_argument": [
+      "418:Inline argument"
+    ],
+    "app.views:inline_argument_no_detail": [
+      "404:Not Found"
+    ],
+    "app.views:inline_default": [
+      "404:Default inline"
+    ],
+    "app.views:inline_default_overridden": [
+      "Conflict"
+    ],
+    "app.views:guarded_unrelated": [
+      "NotFound"
+    ],
+    "app.views:call_line_pragma_partial": [
+      "Conflict"
+    ],
+    "app.views:multiline_call_argument_line": [
+      "Gone"
+    ],
+    "app.views:raise_line_partial_other": [
+      "Gone"
+    ],
+    "app.views:raise_line_partial_default": [
+      "NotFound"
+    ],
+    "app.views:def_line_partial_default": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.db:def_line_ignored",
+    "app.db:def_line_partial",
+    "app.db:fail_with",
+    "app.db:get_one",
+    "app.db:get_or_inline",
+    "app.db:raise_line_ignored",
+    "app.db:raise_line_partial",
+    "app.views:call_line_pragma",
+    "app.views:call_line_pragma_status",
+    "app.views:def_line_ignored_given",
+    "app.views:def_line_partial_matching",
+    "app.views:guarded_by_suppress",
+    "app.views:guarded_default",
+    "app.views:guarded_inline_by_base_class",
+    "app.views:guarded_matching",
+    "app.views:inline_argument_dynamic_status",
+    "app.views:local_variable_argument",
+    "app.views:multiline_call_first_line",
+    "app.views:non_error_instance",
+    "app.views:raise_line_ignored_default",
+    "app.views:raise_line_ignored_given",
+    "app.views:raise_line_partial_matching"
+  ]
+}

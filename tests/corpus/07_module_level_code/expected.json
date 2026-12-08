@@ -1,0 +1,14 @@
+{
+  "description": "Raises at module level and in class bodies run at import time and belong to no function (4.2).",
+  "functions": {
+    "app.settings:require_env": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.settings:<module>",
+    "app.settings:Settings",
+    "app.settings:Settings.__init__",
+    "app.settings:load"
+  ]
+}

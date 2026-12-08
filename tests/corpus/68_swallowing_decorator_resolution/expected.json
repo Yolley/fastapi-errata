@@ -1,0 +1,42 @@
+{
+  "description": "swallowing-decorators entries are matched by name resolution (4.3): an external decorator through an aliased import, a module alias or a scanned re-export, a decorator defined in the scanned tree by its module path; a decorator that is not configured guards nothing; the decorator's position among stacked decorators does not matter; methods, static methods and nested functions are guarded the same way (4.7, 7).",
+  "functions": {
+    "app.jobs:external_not_configured": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:scanned_not_configured": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:module_alias": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:stacked_above_other": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:Worker.static_run": [
+      "Conflict",
+      "404:inline"
+    ]
+  },
+  "absent": [
+    "app.jobs:Worker.calls_run",
+    "app.jobs:Worker.run",
+    "app.jobs:aliased_import",
+    "app.jobs:nested_definition",
+    "app.jobs:nested_definition.<locals>.inner",
+    "app.jobs:scanned_configured",
+    "app.jobs:scanned_configured_via_module",
+    "app.jobs:stacked_below_route",
+    "app.jobs:via_scanned_reexport",
+    "app.lib.resilience:swallow_errors",
+    "app.lib.resilience:swallow_errors.<locals>.wrapper"
+  ]
+}

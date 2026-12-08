@@ -1,0 +1,2 @@
+code-style = "screaming-snake"
+ignore = ["RATE_LIMITED", "LISTING_FORBIDDEN"]

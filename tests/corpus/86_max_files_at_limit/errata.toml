@@ -1,0 +1,2 @@
+max-files = 3
+exclude = ["vendor", "app/generated"]

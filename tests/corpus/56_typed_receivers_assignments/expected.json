@@ -1,0 +1,65 @@
+{
+  "description": "Receiver types also come from x = C(...), with C(...) as x, module-level instances (also imported), and self.attr assignments in __init__; x(...) on a typed instance calls C.__call__ (subclasses included, like a method call) while C(...) does not; with / async with on a typed object (also with C(...):) calls __enter__ and __exit__ / __aenter__ and __aexit__, never the other pair; a @contextmanager function is an ordinary call (4.6).",
+  "functions": {
+    "app.services:constructed": [
+      "Gone"
+    ],
+    "app.services:module_instance": [
+      "Gone"
+    ],
+    "app.services:with_statement": [
+      "NotFound"
+    ],
+    "app.services:async_with_statement": [
+      "Conflict"
+    ],
+    "app.services:Service.run": [
+      "Gone"
+    ],
+    "app.services:Service.lookup": [
+      "NotFound"
+    ],
+    "app.dunder_views:call_typed_parameter": [
+      "BadRequest",
+      "PaymentRequired"
+    ],
+    "app.dunder_views:call_constructed": [
+      "BadRequest",
+      "PaymentRequired"
+    ],
+    "app.dunder_views:call_module_instance": [
+      "BadRequest",
+      "PaymentRequired"
+    ],
+    "app.dunder_views:with_typed_parameter": [
+      "Locked",
+      "Unavailable"
+    ],
+    "app.dunder_views:with_constructor": [
+      "Locked",
+      "Unavailable"
+    ],
+    "app.dunder_views:with_constructor_as_target": [
+      "Locked",
+      "Unavailable"
+    ],
+    "app.dunder_views:async_with_typed_parameter": [
+      "Teapot"
+    ],
+    "app.dunder_views:with_contextmanager_function": [
+      "Locked"
+    ],
+    "app.dunder_views:async_with_contextmanager_function": [
+      "Teapot"
+    ]
+  },
+  "absent": [
+    "app.dunder_views:async_with_on_sync_class",
+    "app.dunder_views:call_the_class_itself",
+    "app.dunder_views:call_untyped",
+    "app.dunder_views:with_on_async_class",
+    "app.dunder_views:with_untyped",
+    "app.services:Service.__init__",
+    "app.services:reassigned_untyped"
+  ]
+}

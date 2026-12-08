@@ -1,0 +1,50 @@
+{
+  "description": "x.m() resolves when x's type comes from an annotation (Optional, | None, Annotated, string, generic subscript, union, annotated assignment, class-level attr: T), in the context of the class and all its scanned subclasses; untyped receivers resolve to nothing (4.6).",
+  "functions": {
+    "app.repos:Repo.get": [
+      "NotFound"
+    ],
+    "app.repos:CachedRepo.get": [
+      "Conflict"
+    ],
+    "app.repos:CachedRepo.close": [
+      "Gone"
+    ],
+    "app.views:typed": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:subclass_typed": [
+      "Conflict"
+    ],
+    "app.views:inherited_method": [
+      "Gone"
+    ],
+    "app.views:optional": [
+      "BadRequest"
+    ],
+    "app.views:pipe_none": [
+      "BadRequest"
+    ],
+    "app.views:annotated": [
+      "BadRequest"
+    ],
+    "app.views:string_annotation": [
+      "BadRequest"
+    ],
+    "app.views:union": [
+      "Conflict",
+      "BadRequest"
+    ],
+    "app.views:annotated_assignment": [
+      "BadRequest"
+    ],
+    "app.views:Service.run": [
+      "BadRequest"
+    ]
+  },
+  "absent": [
+    "app.views:any_typed",
+    "app.views:untyped"
+  ]
+}

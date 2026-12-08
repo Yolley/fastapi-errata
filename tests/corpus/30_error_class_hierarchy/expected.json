@@ -1,0 +1,66 @@
+{
+  "description": "A class is an error class when a base resolves transitively (through aliased imports and module attributes) to a base class; bases lists project ancestors nearest first; nested error classes use their qualname (4.4).",
+  "errors": {
+    "ListingNotFound": {
+      "status": 404,
+      "detail": "Listing not found",
+      "module": "app.listings.errors",
+      "name": "ListingNotFound",
+      "code": null,
+      "bases": [
+        "app.lib.errors:NotFound",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "ArchivedListingNotFound": {
+      "status": 404,
+      "detail": "Archived listing not found",
+      "bases": [
+        "app.listings.errors:ListingNotFound",
+        "app.lib.errors:NotFound",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "ListingConflict": {
+      "status": 409,
+      "bases": [
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "Errors.Expired": {
+      "status": 410,
+      "detail": "Listing expired",
+      "module": "app.listings.errors",
+      "name": "Errors.Expired",
+      "bases": [
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "DetailedHTTPException": {
+      "status": 500,
+      "detail": "Server error",
+      "module": "app.lib.errors",
+      "bases": []
+    }
+  },
+  "functions": {
+    "app.listings.service:get_listing": [
+      "ListingNotFound"
+    ],
+    "app.listings.service:get_archived": [
+      "ArchivedListingNotFound"
+    ],
+    "app.listings.service:create_listing": [
+      "ListingConflict"
+    ],
+    "app.listings.service:renew": [
+      "Errors.Expired"
+    ],
+    "app.listings.service:fail_generic": [
+      "DetailedHTTPException"
+    ]
+  },
+  "absent": [
+    "app.listings.service:read_cache"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "description": "super().m() finds m along the bases after the defining class, and the method found keeps the current context class for its own self.x() calls; super().__init__ reaches a scanned parent __init__ (4.6).",
+  "functions": {
+    "app.handlers:Handler.handle": [
+      "NotFound"
+    ],
+    "app.handlers:Handler.check": [
+      "NotFound"
+    ],
+    "app.handlers:Audited.handle": [
+      "Conflict"
+    ],
+    "app.handlers:Audited.check": [
+      "Conflict"
+    ],
+    "app.handlers:Layered.check": [
+      "Conflict",
+      "Gone"
+    ],
+    "app.handlers:Layered.handle": [
+      "Conflict",
+      "Gone"
+    ],
+    "app.handlers:Base.__init__": [
+      "BadRequest"
+    ],
+    "app.handlers:Child.__init__": [
+      "BadRequest"
+    ],
+    "app.handlers:make_child": [
+      "BadRequest"
+    ]
+  },
+  "absent": []
+}

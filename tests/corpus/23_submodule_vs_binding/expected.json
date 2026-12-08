@@ -1,0 +1,15 @@
+{
+  "description": "from a import b resolves b to a binding in a's __init__ when there is one (a function named like its submodule), and to the submodule a.b otherwise (4.3).",
+  "functions": {
+    "app.util.validate:validate": [
+      "BadRequest"
+    ],
+    "app.views:create": [
+      "BadRequest"
+    ],
+    "app.views:tidy": [
+      "Gone"
+    ]
+  },
+  "absent": []
+}

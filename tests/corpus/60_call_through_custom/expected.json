@@ -1,0 +1,19 @@
+{
+  "description": "A configured call-through list replaces the defaults and may name a scanned function; the call also keeps its ordinary edge to that function (4.6, 7).",
+  "functions": {
+    "app.utils:retry": [
+      "503:Retries exhausted"
+    ],
+    "app.views:uses_retry": [
+      "503:Retries exhausted",
+      "NotFound"
+    ],
+    "app.views:uses_retry_module": [
+      "503:Retries exhausted",
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:default_replaced"
+  ]
+}

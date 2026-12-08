@@ -1,0 +1,22 @@
+{
+  "description": "Module names are the path relative to src with / -> . and pkg/__init__.py -> pkg, at any depth (4.1).",
+  "functions": {
+    "pkg:package_level": [
+      "404:package"
+    ],
+    "pkg.sub.mod:deep": [
+      "409:deep"
+    ],
+    "single:top": [
+      "410:top"
+    ],
+    "nsdir.mod:namespaced": [
+      "400:namespaced"
+    ]
+  },
+  "absent": [
+    "nsdir:mod.namespaced",
+    "pkg.__init__:package_level",
+    "pkg.sub:mod.deep"
+  ]
+}

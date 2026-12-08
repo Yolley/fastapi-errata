@@ -1,0 +1,152 @@
+name: CI
+
+# Everything that executes code from this repository or its dependencies (build scripts, proc macros, tests) runs
+# here, and nothing here holds a credential: no secrets, no `id-token`, a read-only token that is not persisted.
+# Publishing lives in publish.yml, which calls this workflow and only ever touches the artifacts it produced.
+#
+# Every action is pinned to a full commit SHA (the tag is in the trailing comment); dependabot proposes updates.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded runs of a branch or PR are cancelled; runs on main and on tags always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Python dependencies come from uv, never from the runner's site-packages.
+  UV_PYTHON_PREFERENCE: only-managed
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the toolchain named in rust-toolchain.toml and caches the build.
+      - uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
+        with:
+          rustflags: ""
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --exclude errata-py --locked
+
+  python:
+    name: Python ${{ matrix.python }} (ruff, mypy, pytest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # abi3 extension: the floor and a recent interpreter are enough.
+        python: ["3.11", "3.13"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
+        with:
+          rustflags: ""
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.5"
+          enable-cache: true
+      - run: uv sync --locked --group dev
+      - run: uv run maturin develop --release --locked
+      - run: uv run ruff format --check python tests scripts
+      - run: uv run ruff check python tests scripts
+      - run: uv run mypy
+      - run: uv run pytest
+
+  dependency-age:
+    name: Dependency cooldown (14 days)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Stdlib-only script; the runner's python3 is enough. Exit 1: too young, 2: a lookup failed or a lockfile is
+      # missing. Both lockfiles are named, so a missing uv.lock fails the job instead of being skipped.
+      - run: python3 scripts/dep_age.py --cargo-lock Cargo.lock --uv-lock uv.lock --min-days 14 --youngest 5
+
+  supply-chain:
+    name: Dependency policy (cargo-deny)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # deny.toml: RustSec advisories, crates.io as the only source, the license allow-list, no wildcard versions.
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
+        with:
+          command: check
+          arguments: --all-features --locked
+
+  wheels:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: manylinux-x86_64
+            os: ubuntu-24.04
+            command: build
+            target: x86_64
+            manylinux: auto
+          - name: manylinux-aarch64
+            os: ubuntu-24.04
+            command: build
+            target: aarch64
+            manylinux: auto
+          - name: macos-arm64
+            os: macos-15
+            command: build
+            target: aarch64
+            manylinux: ""
+          - name: macos-x86_64
+            os: macos-15
+            command: build
+            target: x86_64
+            manylinux: ""
+          - name: sdist
+            os: ubuntu-24.04
+            command: sdist
+            target: ""
+            manylinux: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # One abi3 wheel per platform serves every CPython >= 3.11. The toolchain comes from rust-toolchain.toml.
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: ${{ matrix.command }}
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: ${{ matrix.command == 'build' && '--release --locked --out dist' || '--out dist' }}
+      # The same digests are printed again by the publish job, so a release can be traced to this build.
+      - name: Digests
+        run: shasum -a 256 dist/*
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: wheels-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14

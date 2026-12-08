@@ -1,0 +1,113 @@
+{
+  "description": "detail_hint is the constant bound to the first of detail-attrs found along the linearization when the detail is null (reason-appending f-string, detail or self.DETAIL, a parameter even with a constant default, a parameter without default); it is absent when the detail is a constant, when no detail attribute is bound, when the nearest binding is not a constant (a shadowed constant further up does not count), and for inline errors (3, 4.4).",
+  "errors": {
+    "ReasonAppending": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": "Payment failed"
+    },
+    "InheritsHint": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": "Payment failed"
+    },
+    "OverridesHint": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": "Card declined"
+    },
+    "HintFromConstant": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": "Card expired"
+    },
+    "HintFromLowerCase": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": "Lower-case message"
+    },
+    "DetailOrDefault": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": "Not found"
+    },
+    "ParamDefaultDetail": {
+      "status": 409,
+      "detail": null,
+      "detail_hint": "Conflict message"
+    },
+    "ConstantDetailNoHint": {
+      "status": 400,
+      "detail": "Constant from init",
+      "detail_hint": null
+    },
+    "AttributeDetailNoHint": {
+      "status": 400,
+      "detail": "Plain attribute",
+      "detail_hint": null
+    },
+    "NoAttributeNoHint": {
+      "status": 400,
+      "detail": null,
+      "detail_hint": null
+    },
+    "NonConstantAttributeNoHint": {
+      "status": 400,
+      "detail": null,
+      "detail_hint": null
+    },
+    "ShadowedByFString": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": null
+    },
+    "400:?": {
+      "status": 400,
+      "detail": null,
+      "detail_hint": null,
+      "name": null
+    }
+  },
+  "functions": {
+    "app.views:reason_appending": [
+      "ReasonAppending"
+    ],
+    "app.views:inherits_hint": [
+      "InheritsHint"
+    ],
+    "app.views:overrides_hint": [
+      "OverridesHint"
+    ],
+    "app.views:hint_from_constant": [
+      "HintFromConstant"
+    ],
+    "app.views:hint_from_lower_case": [
+      "HintFromLowerCase"
+    ],
+    "app.views:detail_or_default": [
+      "DetailOrDefault"
+    ],
+    "app.views:param_default_detail": [
+      "ParamDefaultDetail"
+    ],
+    "app.views:constant_detail_no_hint": [
+      "ConstantDetailNoHint"
+    ],
+    "app.views:attribute_detail_no_hint": [
+      "AttributeDetailNoHint"
+    ],
+    "app.views:no_attribute_no_hint": [
+      "NoAttributeNoHint"
+    ],
+    "app.views:non_constant_attribute_no_hint": [
+      "NonConstantAttributeNoHint"
+    ],
+    "app.views:shadowed_by_f_string": [
+      "ShadowedByFString"
+    ],
+    "app.views:inline_dynamic": [
+      "400:?"
+    ]
+  },
+  "absent": []
+}

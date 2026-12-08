@@ -1,0 +1,44 @@
+{
+  "description": "x.m() on a protocol-typed receiver (typing.Protocol, typing_extensions.Protocol, generic Protocol[T], a protocol extending another) resolves m in every scanned non-protocol class that defines or inherits every method the protocol declares, inherited protocol methods included and data members not counted: classes defining only some methods are not matched, an explicit subclass of the protocol is, and so is a class inheriting a method from a mixin (4.6).",
+  "functions": {
+    "app.views:sign_payload": [
+      "ServiceUnavailable",
+      "Gone",
+      "BadRequest",
+      "Locked"
+    ],
+    "app.views:read_public_key": [
+      "ServiceUnavailable"
+    ],
+    "app.views:optional_protocol": [
+      "ServiceUnavailable"
+    ],
+    "app.views:rotate": [
+      "Locked"
+    ],
+    "app.views:verify": [
+      "ServiceUnavailable"
+    ],
+    "app.views:load": [
+      "NotFound"
+    ],
+    "app.views:concrete": [
+      "Conflict"
+    ],
+    "app.views:Payouts.approve": [
+      "ServiceUnavailable",
+      "Gone",
+      "BadRequest",
+      "Locked"
+    ],
+    "app.signing:MixinSigner.sign": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.signing:ExplicitSigner.public_key",
+    "app.signing:Signer.public_key",
+    "app.signing:Signer.sign",
+    "app.views:Payouts.__init__"
+  ]
+}

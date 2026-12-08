@@ -1,0 +1,16 @@
+{
+  "description": "max-files = 0 disables the cap (config contract: crates/errata-core/src/config.rs); the scan is normal (7).",
+  "functions": {
+    "app.a:a": [
+      "404:a"
+    ],
+    "app.b:b": [
+      "404:a",
+      "409:b"
+    ],
+    "app.c:c": [
+      "410:c"
+    ]
+  },
+  "absent": []
+}

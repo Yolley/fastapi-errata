@@ -1,0 +1,41 @@
+{
+  "description": "A method is analysed once per class exposing it: Base.run calling self.step() resolves step along each subclass's bases, giving distinct Sub.run entries keyed by the subclass's module (4.6, 3).",
+  "functions": {
+    "app.base:Pipeline.run": [
+      "NotFound"
+    ],
+    "app.base:Pipeline.step": [
+      "NotFound"
+    ],
+    "app.handlers:Strict.run": [
+      "Conflict"
+    ],
+    "app.handlers:Strict.step": [
+      "Conflict"
+    ],
+    "app.handlers:Inherits.run": [
+      "NotFound"
+    ],
+    "app.handlers:Inherits.step": [
+      "NotFound"
+    ],
+    "app.handlers:Grandchild.run": [
+      "Gone",
+      "Conflict"
+    ],
+    "app.handlers:Grandchild.prepare": [
+      "Gone"
+    ],
+    "app.handlers:Grandchild.step": [
+      "Conflict"
+    ]
+  },
+  "absent": [
+    "app.base:Pipeline.prepare",
+    "app.base:Quiet.run",
+    "app.base:Quiet.step",
+    "app.base:Strict.run",
+    "app.handlers:Pipeline.run",
+    "app.handlers:Strict.prepare"
+  ]
+}

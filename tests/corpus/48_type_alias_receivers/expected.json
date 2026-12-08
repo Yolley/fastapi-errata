@@ -1,0 +1,59 @@
+{
+  "description": "A name in an annotation that resolves, through imports (module attribute, renamed re-export, string annotation), to a module-level type alias stands for the aliased annotation: Alias = ..., Alias: TypeAlias = ... (also typing.TypeAlias), type Alias = ..., an alias of an alias, an alias to a union or Optional, an alias inside a union; a module-level name bound to something that is not an annotation is no alias (4.6).",
+  "functions": {
+    "app.views:plain_alias": [
+      "NotFound"
+    ],
+    "app.views:type_alias_annotation": [
+      "NotFound"
+    ],
+    "app.views:dotted_type_alias_annotation": [
+      "NotFound"
+    ],
+    "app.views:type_statement": [
+      "NotFound"
+    ],
+    "app.views:alias_of_alias": [
+      "NotFound"
+    ],
+    "app.views:alias_of_type_statement": [
+      "NotFound"
+    ],
+    "app.views:union_alias": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:optional_alias": [
+      "Conflict"
+    ],
+    "app.views:union_of_aliases": [
+      "NotFound",
+      "Gone"
+    ],
+    "app.views:via_module_attribute": [
+      "NotFound"
+    ],
+    "app.views:via_renamed_reexport": [
+      "NotFound"
+    ],
+    "app.views:string_annotation": [
+      "NotFound"
+    ],
+    "app.views:alias_inside_optional": [
+      "NotFound"
+    ],
+    "app.views:same_module_alias": [
+      "NotFound"
+    ],
+    "app.views:async_endpoint": [
+      "NotFound"
+    ],
+    "app.views:annotated_assignment": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:not_an_alias",
+    "app.views:untyped"
+  ]
+}

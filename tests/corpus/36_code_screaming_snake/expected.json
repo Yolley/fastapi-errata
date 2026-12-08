@@ -1,0 +1,138 @@
+{
+  "description": "code-style = screaming-snake reproduces humps.decamelize(name).upper() (pyhumps 3.8) byte for byte; an explicit code attribute, also inherited, wins; inline errors get no code (4.4, 7).",
+  "errors": {
+    "OAuthFailed": {
+      "code": "O_AUTH_FAILED",
+      "status": 400
+    },
+    "HTTPError": {
+      "code": "HTTP_ERROR",
+      "status": 400
+    },
+    "Sha256Mismatch": {
+      "code": "SHA256_MISMATCH",
+      "status": 400
+    },
+    "KYCNotApproved": {
+      "code": "KYC_NOT_APPROVED",
+      "status": 400
+    },
+    "Proxy2FARequired": {
+      "code": "PROXY2_FA_REQUIRED",
+      "status": 400
+    },
+    "S3UploadFailed": {
+      "code": "S3_UPLOAD_FAILED",
+      "status": 400
+    },
+    "IPBlocked": {
+      "code": "IP_BLOCKED",
+      "status": 400
+    },
+    "UserIDMissing": {
+      "code": "USER_ID_MISSING",
+      "status": 400
+    },
+    "X509Error": {
+      "code": "X509_ERROR",
+      "status": 400
+    },
+    "APIKeyInvalid": {
+      "code": "API_KEY_INVALID",
+      "status": 400
+    },
+    "V2Deprecated": {
+      "code": "V2_DEPRECATED",
+      "status": 400
+    },
+    "Error404": {
+      "code": "ERROR404",
+      "status": 400
+    },
+    "GONE": {
+      "code": "GONE",
+      "status": 400
+    },
+    "Legacy_Error": {
+      "code": "LEGACY__ERROR",
+      "status": 400
+    },
+    "ListingNotFound": {
+      "code": "LISTING_NOT_FOUND",
+      "status": 400
+    },
+    "Base": {
+      "code": "BASE",
+      "status": 400
+    },
+    "ExplicitWins": {
+      "code": "CUSTOM"
+    },
+    "ChildOfExplicit": {
+      "code": "CUSTOM"
+    },
+    "400:Inline": {
+      "code": null
+    }
+  },
+  "functions": {
+    "app.views:raise_00": [
+      "OAuthFailed"
+    ],
+    "app.views:raise_01": [
+      "HTTPError"
+    ],
+    "app.views:raise_02": [
+      "Sha256Mismatch"
+    ],
+    "app.views:raise_03": [
+      "KYCNotApproved"
+    ],
+    "app.views:raise_04": [
+      "Proxy2FARequired"
+    ],
+    "app.views:raise_05": [
+      "S3UploadFailed"
+    ],
+    "app.views:raise_06": [
+      "IPBlocked"
+    ],
+    "app.views:raise_07": [
+      "UserIDMissing"
+    ],
+    "app.views:raise_08": [
+      "X509Error"
+    ],
+    "app.views:raise_09": [
+      "APIKeyInvalid"
+    ],
+    "app.views:raise_10": [
+      "V2Deprecated"
+    ],
+    "app.views:raise_11": [
+      "Error404"
+    ],
+    "app.views:raise_12": [
+      "GONE"
+    ],
+    "app.views:raise_13": [
+      "Legacy_Error"
+    ],
+    "app.views:raise_14": [
+      "ListingNotFound"
+    ],
+    "app.views:raise_15": [
+      "Base"
+    ],
+    "app.views:raise_16": [
+      "ExplicitWins"
+    ],
+    "app.views:raise_17": [
+      "ChildOfExplicit"
+    ],
+    "app.views:inline": [
+      "400:Inline"
+    ]
+  },
+  "absent": []
+}

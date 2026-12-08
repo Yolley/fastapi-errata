@@ -1,0 +1,1 @@
+swallowing-decorators = ["observability.decorators.log_exceptions"]

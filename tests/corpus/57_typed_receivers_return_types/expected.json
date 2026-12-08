@@ -1,0 +1,45 @@
+{
+  "description": "Receiver types come from return annotations of scanned functions, methods, properties and cached properties (functools.cached_property, also dotted), through await and through assignment of a function or method call result; a property or cached property reached by attribute access is not a call (4.6, 8).",
+  "functions": {
+    "app.repo:Container.broken": [
+      "Gone"
+    ],
+    "app.views:chained_call": [
+      "NotFound"
+    ],
+    "app.views:via_property": [
+      "NotFound"
+    ],
+    "app.views:via_method_return": [
+      "NotFound"
+    ],
+    "app.views:awaited": [
+      "NotFound"
+    ],
+    "app.views:awaited_assignment": [
+      "NotFound"
+    ],
+    "app.views:assigned_call": [
+      "NotFound"
+    ],
+    "app.repo:Container.broken_cached": [
+      "Gone"
+    ],
+    "app.views:via_cached_property": [
+      "NotFound"
+    ],
+    "app.views:via_dotted_cached_property": [
+      "NotFound"
+    ],
+    "app.views:assigned_method_call": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.repo:Container.cached_repo",
+    "app.repo:Container.repo",
+    "app.repo:get_repo",
+    "app.views:cached_property_access_only",
+    "app.views:property_access_only"
+  ]
+}

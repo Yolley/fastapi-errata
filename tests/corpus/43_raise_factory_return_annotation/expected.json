@@ -1,0 +1,36 @@
+{
+  "description": "Raising the result of a call to a scanned function contributes the error classes in its return annotation (unions, Optional, strings, static methods); a base-class or missing annotation contributes nothing (4.5).",
+  "functions": {
+    "app.views:raise_factory": [
+      "NotFound"
+    ],
+    "app.views:raise_either": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:raise_optional": [
+      "Gone"
+    ],
+    "app.views:raise_string": [
+      "BadRequest"
+    ],
+    "app.views:raise_from_raising_factory": [
+      "NotFound",
+      "Gone"
+    ],
+    "app.views:raise_static_factory": [
+      "Conflict"
+    ],
+    "app.factories:factory_that_raises": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.factories:Errors.conflict",
+    "app.factories:make_either",
+    "app.factories:make_generic",
+    "app.factories:make_not_found",
+    "app.views:raise_generic",
+    "app.views:raise_unannotated"
+  ]
+}

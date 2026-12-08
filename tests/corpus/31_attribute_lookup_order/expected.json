@@ -1,0 +1,61 @@
+{
+  "description": "The linearization is depth first, left to right along the bases (not C3 MRO), across non-error mixins: Root's initializer passes self.STATUS_CODE / self.DETAIL, looked up along it, so MixedCase's lower-case attributes are not read; without any initializer, status-attrs are tried in configured order across the whole linearization (4.4).",
+  "errors": {
+    "Diamond": {
+      "status": 500,
+      "detail": "Root detail",
+      "code": null
+    },
+    "RightFirst": {
+      "status": 409,
+      "detail": "Right detail",
+      "code": null
+    },
+    "MixinLeft": {
+      "status": 409,
+      "detail": "Mixin detail",
+      "code": "MIXED"
+    },
+    "MixinRight": {
+      "status": 409,
+      "detail": "Right detail",
+      "code": "MIXED"
+    },
+    "LowerOnly": {
+      "status": 404,
+      "detail": "Lower-case attributes"
+    },
+    "MixedCase": {
+      "status": 500,
+      "detail": "Root detail"
+    },
+    "AttrOnlyMixedCase": {
+      "status": 500,
+      "detail": "Attribute root"
+    }
+  },
+  "functions": {
+    "app.views:raise_diamond": [
+      "Diamond"
+    ],
+    "app.views:raise_right_first": [
+      "RightFirst"
+    ],
+    "app.views:raise_mixin_left": [
+      "MixinLeft"
+    ],
+    "app.views:raise_mixin_right": [
+      "MixinRight"
+    ],
+    "app.views:raise_lower_only": [
+      "LowerOnly"
+    ],
+    "app.views:raise_mixed_case": [
+      "MixedCase"
+    ],
+    "app.views:raise_attr_only_mixed_case": [
+      "AttrOnlyMixedCase"
+    ]
+  },
+  "absent": []
+}

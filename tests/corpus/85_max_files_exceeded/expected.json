@@ -1,0 +1,9 @@
+{
+  "description": "A scan that discovers more files than max-files (four *.py files, empty __init__.py included, against a limit of 3) stops with a limit diagnostic and an empty map: every function is absent (5, 7).",
+  "functions": {},
+  "absent": [
+    "app.a:a",
+    "app.b:b",
+    "app.c:c"
+  ]
+}

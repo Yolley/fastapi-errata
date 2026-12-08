@@ -1,0 +1,242 @@
+{
+ "version": 1,
+ "generator": "errata 0.1.0",
+ "errors": [
+  {
+   "status": 400,
+   "module": null,
+   "name": null,
+   "detail": "Invalid listing id",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 400,
+   "module": null,
+   "name": null,
+   "detail": "Invalid sort key",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 400,
+   "module": null,
+   "name": null,
+   "detail": "Limit too large",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 400,
+   "module": null,
+   "name": null,
+   "detail": "Missing state",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 401,
+   "module": "sample_app.errors",
+   "name": "InvalidToken",
+   "detail": "Invalid token",
+   "code": "INVALID_TOKEN",
+   "bases": [
+    "sample_app.errors:NotAuthenticated",
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 401,
+   "module": "sample_app.errors",
+   "name": "NotAuthenticated",
+   "detail": "Not authenticated",
+   "code": "NOT_AUTHENTICATED",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 403,
+   "module": "sample_app.errors",
+   "name": "PermissionDenied",
+   "detail": "Permission denied",
+   "code": "PERMISSION_DENIED",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 404,
+   "module": null,
+   "name": null,
+   "detail": "Report not found",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 404,
+   "module": "sample_app.billing.errors",
+   "name": "NotFound",
+   "detail": "Invoice not found",
+   "code": "NOT_FOUND",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 404,
+   "module": "sample_app.errors",
+   "name": "ListingNotFound",
+   "detail": "Listing not found",
+   "code": "LISTING_NOT_FOUND",
+   "bases": [
+    "sample_app.errors:NotFound",
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 404,
+   "module": "sample_app.errors",
+   "name": "NotFound",
+   "detail": "Not found",
+   "code": "NOT_FOUND",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 409,
+   "module": "sample_app.errors",
+   "name": "ListingLocked",
+   "detail": "Listing is locked",
+   "code": "LISTING_LOCKED",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 418,
+   "module": "sample_app.errors",
+   "name": "InternalOnly",
+   "detail": "Never documented",
+   "code": "INTERNAL_ONLY",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 422,
+   "module": null,
+   "name": null,
+   "detail": null,
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 429,
+   "module": null,
+   "name": null,
+   "detail": "Quota exceeded",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 429,
+   "module": "sample_app.errors",
+   "name": "RateLimited",
+   "detail": "Too many requests",
+   "code": "RATE_LIMITED",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "status": 502,
+   "module": null,
+   "name": null,
+   "detail": "Upstream timeout",
+   "code": null,
+   "bases": []
+  },
+  {
+   "status": 502,
+   "module": "sample_app.errors",
+   "name": "OAuthFailed",
+   "detail": "Identity provider failed",
+   "code": "O_AUTH_FAILED",
+   "bases": [
+    "sample_app.errors:DetailedHTTPException"
+   ]
+  }
+ ],
+ "functions": {
+  "sample_app.billing.router:find_invoice": [
+   8
+  ],
+  "sample_app.billing.router:get_invoice": [
+   8
+  ],
+  "sample_app.dependencies:AdminAuthDependency.__call__": [
+   4,
+   5
+  ],
+  "sample_app.dependencies:AuthDependency.__call__": [
+   4,
+   5
+  ],
+  "sample_app.dependencies:Pagination.__init__": [
+   2
+  ],
+  "sample_app.dependencies:provide_listing": [
+   0,
+   9
+  ],
+  "sample_app.dependencies:provide_owned_listing": [
+   6
+  ],
+  "sample_app.dependencies:rate_limit": [
+   15
+  ],
+  "sample_app.main:exchange_code": [
+   16,
+   17
+  ],
+  "sample_app.main:oauth_callback": [
+   3,
+   16,
+   17
+  ],
+  "sample_app.routers.admin:get_report": [
+   7,
+   13
+  ],
+  "sample_app.routers.admin:get_user": [
+   10
+  ],
+  "sample_app.routers.hidden:hidden_stats": [
+   12
+  ],
+  "sample_app.routers.listings:internal_stats": [
+   12
+  ],
+  "sample_app.routers.listings:lock_listing_endpoint": [
+   11
+  ],
+  "sample_app.services.listings:ListingService.check_quota": [
+   14
+  ],
+  "sample_app.services.listings:ListingService.parse_sort": [
+   1
+  ],
+  "sample_app.services.listings:ListingService.require_owner": [
+   6
+  ],
+  "sample_app.services.listings:get_listing": [
+   0,
+   9
+  ],
+  "sample_app.services.listings:lock_listing": [
+   11
+  ]
+ }
+}

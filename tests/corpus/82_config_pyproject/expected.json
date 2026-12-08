@@ -1,0 +1,11 @@
+{
+  "description": "Without errata.toml, [tool.errata] in pyproject.toml is read (7).",
+  "functions": {
+    "app.views:conflict": [
+      "409:Conflict"
+    ]
+  },
+  "absent": [
+    "app.views:not_found"
+  ]
+}

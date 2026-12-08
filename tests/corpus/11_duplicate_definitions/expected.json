@@ -1,0 +1,24 @@
+{
+  "description": "The same qualname defined several times (overloads, if/else, redefinition, conditional methods) is one function whose facts are the union of all definitions (4.2).",
+  "functions": {
+    "app.dupes:resolve_path": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.dupes:parse": [
+      "Gone"
+    ],
+    "app.dupes:configure": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.dupes:Repo.load": [
+      "NotFound",
+      "Gone"
+    ],
+    "app.dupes:use_parse": [
+      "Gone"
+    ]
+  },
+  "absent": []
+}

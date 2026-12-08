@@ -1,0 +1,25 @@
+{
+  "description": "with contextlib.suppress(...) (also imported or aliased, also with several classes) guards its body like a swallowing handler; code after the block is not guarded (4.7).",
+  "functions": {
+    "app.views:suppress_class": [
+      "Conflict"
+    ],
+    "app.views:suppress_unrelated": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:after_block": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:aliased": [
+      "Conflict"
+    ]
+  },
+  "absent": [
+    "app.views:direct_raise",
+    "app.views:inside_try",
+    "app.views:suppress_exception",
+    "app.views:suppress_several"
+  ]
+}

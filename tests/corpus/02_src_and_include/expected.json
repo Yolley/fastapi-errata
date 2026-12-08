@@ -1,0 +1,18 @@
+{
+  "description": "Only include paths (directories or single files) relative to src are scanned and module names start at src (4.1, 7).",
+  "functions": {
+    "app.api:handler": [
+      "404:api"
+    ],
+    "standalone:main": [
+      "409:standalone"
+    ]
+  },
+  "absent": [
+    "other.jobs:job",
+    "src.app.api:handler",
+    "src.other.jobs:job",
+    "src.standalone:main",
+    "tools.release:bump"
+  ]
+}

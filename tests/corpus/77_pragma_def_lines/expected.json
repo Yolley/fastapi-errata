@@ -1,0 +1,38 @@
+{
+  "description": "A pragma on the def / async def line applies to the whole function (its own entry and its callers); a pragma on a decorator line or on a later line of a multi-line signature does not (4.8).",
+  "functions": {
+    "app.views:partially": [
+      "Conflict"
+    ],
+    "app.views:caller_of_partially": [
+      "Conflict"
+    ],
+    "app.views:async_partially": [
+      "Conflict"
+    ],
+    "app.views:pragma_on_decorator_line": [
+      "Gone"
+    ],
+    "app.views:multiline_signature": [
+      "NotFound"
+    ],
+    "app.views:Pipeline.step": [
+      "Conflict"
+    ],
+    "app.views:Strict.run": [
+      "Gone"
+    ],
+    "app.views:Strict.step": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.views:Pipeline.run",
+    "app.views:caller_of_silenced",
+    "app.views:multiline_signature_first_line",
+    "app.views:outer",
+    "app.views:outer.<locals>.inner",
+    "app.views:pragma_on_decorated_def_line",
+    "app.views:silenced"
+  ]
+}

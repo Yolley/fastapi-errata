@@ -1,0 +1,15 @@
+{
+  "description": "Exactly max-files scanned *.py files is not over the limit: the scan is normal. Excluded files and non-Python files are not discovered and do not count (4.1, 5, 7).",
+  "functions": {
+    "app.a:a": [
+      "404:a"
+    ],
+    "app.b:b": [
+      "404:a",
+      "409:b"
+    ]
+  },
+  "absent": [
+    "vendor.x:x"
+  ]
+}

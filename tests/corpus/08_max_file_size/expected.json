@@ -1,0 +1,14 @@
+{
+  "description": "Files larger than max-file-size are skipped and contribute nothing; small files are analysed (4.1, 7).",
+  "functions": {
+    "small:small": [
+      "404:small"
+    ],
+    "caller:calls_both": [
+      "404:small"
+    ]
+  },
+  "absent": [
+    "big:big"
+  ]
+}

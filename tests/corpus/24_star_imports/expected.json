@@ -1,0 +1,25 @@
+{
+  "description": "Star imports from scanned modules are followed, also when chained, and carry names the source module itself imported; a star import from an unscanned module binds nothing (4.3). ItemLocked inherits AppError's initializer, which passes detail=detail or self.DETAIL: detail null, hint from DETAIL (4.4).",
+  "errors": {
+    "ItemLocked": {
+      "status": 409,
+      "detail": null,
+      "detail_hint": "Item locked",
+      "module": "app.exceptions"
+    }
+  },
+  "functions": {
+    "app.views:find": [
+      "NotFound"
+    ],
+    "app.views:lock": [
+      "ItemLocked"
+    ],
+    "app.views:teapot": [
+      "418:teapot"
+    ]
+  },
+  "absent": [
+    "app.external_star:external"
+  ]
+}

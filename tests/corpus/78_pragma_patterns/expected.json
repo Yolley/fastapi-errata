@@ -1,0 +1,21 @@
+{
+  "description": "Pragma patterns use the full pattern grammar: module:Name and module.Name, Name+ for subclasses, codes and statuses; a class pattern never matches an inline error (4.8).",
+  "functions": {
+    "app.views:wrong_module": [
+      "NotFound"
+    ],
+    "app.views:without_plus": [
+      "ListingNotFound"
+    ],
+    "app.views:class_pattern_on_inline": [
+      "404:Inline"
+    ]
+  },
+  "absent": [
+    "app.views:by_code",
+    "app.views:by_status_inline",
+    "app.views:qualified_colon",
+    "app.views:qualified_dot",
+    "app.views:subclass_plus"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "When errata.toml exists it wins and [tool.errata] in pyproject.toml is not read at all, not even for keys errata.toml leaves out (7, config.rs).",
+  "functions": {
+    "app.views:not_found": [
+      "404:Not found"
+    ],
+    "app.views:conflict": [
+      "409:Conflict"
+    ]
+  },
+  "absent": []
+}

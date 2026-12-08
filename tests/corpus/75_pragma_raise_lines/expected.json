@@ -1,0 +1,30 @@
+{
+  "description": "# errata: ignore on the line where a raise statement starts drops it, ignore[...] drops only matching errors; continuation lines, previous lines and pragma text inside strings do not count (4.8).",
+  "functions": {
+    "app.views:ignore_non_matching": [
+      "Gone"
+    ],
+    "app.views:conditional": [
+      "Conflict"
+    ],
+    "app.views:multiline_continuation": [
+      "409:Pragma on a later line"
+    ],
+    "app.views:pragma_in_string": [
+      "400:# errata: ignore"
+    ],
+    "app.views:previous_line": [
+      "NotFound"
+    ],
+    "app.views:unparseable_pattern": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.views:after_other_comment",
+    "app.views:ignore_all",
+    "app.views:ignore_matching",
+    "app.views:multiline_start",
+    "app.views:several_patterns"
+  ]
+}

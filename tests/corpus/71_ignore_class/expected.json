@@ -1,0 +1,21 @@
+{
+  "description": "Class patterns: a bare name matches that name in any module (not subclasses), module.Name and module:Name match one class, and a trailing + also matches subclasses (4.8).",
+  "functions": {
+    "app.views:gone_forever": [
+      "GoneForever"
+    ],
+    "app.views:legacy_both": [
+      "app.other:Legacy"
+    ],
+    "app.views:deprecated_both": [
+      "app.other:Deprecated"
+    ],
+    "app.views:locked_all": [
+      "app.errors:Locked"
+    ]
+  },
+  "absent": [
+    "app.views:bad_gateway_family",
+    "app.views:gone_both"
+  ]
+}

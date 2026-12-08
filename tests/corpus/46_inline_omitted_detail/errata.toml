@@ -1,0 +1,7 @@
+base-classes = [
+    "fastapi.HTTPException",
+    "fastapi.exceptions.HTTPException",
+    "starlette.exceptions.HTTPException",
+    "app.lib.errors.ServiceError",
+    "litestar.exceptions.HTTPException",
+]

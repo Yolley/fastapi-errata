@@ -1,0 +1,45 @@
+{
+  "description": "Call edges propagate through chains and awaits; calls in lambdas, comprehensions, generators and f-strings belong to the enclosing function; decorator expressions and parameter defaults are ignored (4.6).",
+  "functions": {
+    "app.views:validate_all": [
+      "BadRequest"
+    ],
+    "app.views:chain": [
+      "BadRequest"
+    ],
+    "app.views:awaited": [
+      "Gone"
+    ],
+    "app.views:in_lambda": [
+      "NotFound"
+    ],
+    "app.views:lambda_never_called": [
+      "BadRequest"
+    ],
+    "app.views:in_list_comprehension": [
+      "NotFound"
+    ],
+    "app.views:in_generator": [
+      "BadRequest"
+    ],
+    "app.views:in_dict_comprehension": [
+      "BadRequest"
+    ],
+    "app.views:in_fstring": [
+      "NotFound"
+    ],
+    "app.views:in_assert": [
+      "BadRequest"
+    ]
+  },
+  "absent": [
+    "app.checks:decorate",
+    "app.views:in_lambda.<locals>.<lambda>",
+    "app.views:lambda_never_called.<locals>.<lambda>",
+    "app.views:nested_decorator_ignored",
+    "app.views:nested_decorator_ignored.<locals>.inner",
+    "app.views:nested_default_ignored",
+    "app.views:nested_default_ignored.<locals>.inner",
+    "app.views:unresolved_calls"
+  ]
+}

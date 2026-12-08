@@ -1,0 +1,16 @@
+{
+  "description": "With code-style none a class has no derived code, so a code pattern matches only explicit codes (4.4, 4.8).",
+  "errors": {
+    "RateLimited": {
+      "code": null
+    }
+  },
+  "functions": {
+    "app.views:rate_limited": [
+      "RateLimited"
+    ]
+  },
+  "absent": [
+    "app.views:throttled"
+  ]
+}

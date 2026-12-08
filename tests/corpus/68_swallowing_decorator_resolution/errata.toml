@@ -1,0 +1,4 @@
+swallowing-decorators = [
+    "observability.decorators.log_exceptions",
+    "app.lib.resilience.swallow_errors",
+]

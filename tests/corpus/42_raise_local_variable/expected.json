@@ -1,0 +1,23 @@
+{
+  "description": "Raising a local variable contributes everything assigned to it in the same function, flow-insensitively; a variable holding a non-HTTP exception or never raised contributes nothing (4.5).",
+  "functions": {
+    "app.views:assigned_conditional": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:reassigned": [
+      "NotFound",
+      "Gone"
+    ],
+    "app.views:inline_variable": [
+      "418:teapot"
+    ],
+    "app.views:annotated_variable": [
+      "BadRequest"
+    ]
+  },
+  "absent": [
+    "app.views:created_not_raised",
+    "app.views:non_http_variable"
+  ]
+}

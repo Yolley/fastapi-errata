@@ -1,0 +1,11 @@
+{
+  "description": "Empty files and a non-UTF-8 file do not disturb the rest of the scan (4.1). The function in the non-UTF-8 file is deliberately unconstrained.",
+  "functions": {
+    "app.ok:ok": [
+      "404:ok"
+    ]
+  },
+  "absent": [
+    "app.empty:ok"
+  ]
+}

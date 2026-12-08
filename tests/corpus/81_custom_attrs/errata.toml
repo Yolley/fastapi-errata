@@ -1,0 +1,3 @@
+status-attrs = ["http_status"]
+detail-attrs = ["message", "DETAIL"]
+code-attrs = ["error_code"]

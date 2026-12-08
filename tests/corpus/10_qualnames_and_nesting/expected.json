@@ -1,0 +1,38 @@
+{
+  "description": "Every def at any depth is a function keyed by __qualname__ (<locals>, nested classes); a function implicitly calls the functions defined directly inside it, but not methods of a class defined inside it (4.2, 4.6).",
+  "functions": {
+    "app.nesting:outer": [
+      "NotFound",
+      "Gone"
+    ],
+    "app.nesting:outer.<locals>.inner": [
+      "NotFound"
+    ],
+    "app.nesting:outer.<locals>.inner_async": [
+      "Gone"
+    ],
+    "app.nesting:outer.<locals>.inner_async.<locals>.innermost": [
+      "Gone"
+    ],
+    "app.nesting:factory.<locals>.Local.method": [
+      "Conflict"
+    ],
+    "app.nesting:Outer.Inner.handle": [
+      "Conflict"
+    ],
+    "app.nesting:Outer.method": [
+      "Gone"
+    ],
+    "app.nesting:Outer.method.<locals>.helper": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.nesting:Inner.handle",
+    "app.nesting:Outer.handle",
+    "app.nesting:factory",
+    "app.nesting:helper",
+    "app.nesting:inner",
+    "app.nesting:outer.inner"
+  ]
+}

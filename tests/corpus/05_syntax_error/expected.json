@@ -1,0 +1,20 @@
+{
+  "description": "A file with a syntax error does not stop the scan; healthy files are analysed normally (4.1). Functions in the broken file are deliberately unconstrained. NotFound's initializer passes detail=detail or self.DETAIL, an expression, so its detail is null and DETAIL is the hint (4.4).",
+  "errors": {
+    "NotFound": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": "Not found",
+      "module": "app.errors"
+    }
+  },
+  "functions": {
+    "app.healthy:get_item": [
+      "NotFound"
+    ],
+    "app.healthy:list_items": [
+      "NotFound"
+    ]
+  },
+  "absent": []
+}

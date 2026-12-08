@@ -1,0 +1,22 @@
+{
+  "description": "Default exclude drops directories named tests, migrations, venv, node_modules, site-packages at any depth, but not similarly named files or modules (4.1, 7).",
+  "functions": {
+    "app.service:serve": [
+      "404:service"
+    ],
+    "app.testing:make_client": [
+      "418:testing"
+    ],
+    "checks.tests:run_checks": [
+      "422:checks"
+    ]
+  },
+  "absent": [
+    "app.migrations.versions.a1b2_add_users:upgrade",
+    "app.tests.test_service:fake_endpoint",
+    "lib.site-packages.vendored:vendored",
+    "node_modules.pkg.shim:shim",
+    "tests.conftest:override",
+    "venv.helpers:helper"
+  ]
+}

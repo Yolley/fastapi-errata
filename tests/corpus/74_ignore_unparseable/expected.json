@@ -1,0 +1,17 @@
+{
+  "description": "Unparseable ignore patterns match nothing (they do not widen to everything) while valid ones still apply (4.8).",
+  "functions": {
+    "app.views:conflict": [
+      "Conflict"
+    ],
+    "app.views:gone": [
+      "Gone"
+    ],
+    "app.views:inline": [
+      "400:Inline"
+    ]
+  },
+  "absent": [
+    "app.views:not_found"
+  ]
+}

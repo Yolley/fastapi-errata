@@ -1,0 +1,22 @@
+{
+  "description": "A configured exclude replaces the defaults; entries with / are path prefixes relative to src (whole components), entries without / are names at any depth (4.1, 7).",
+  "functions": {
+    "app.views:view": [
+      "404:views"
+    ],
+    "app.generated_v2.client:call": [
+      "409:generated v2"
+    ],
+    "lib.app.generated.stub:stub": [
+      "400:nested generated"
+    ],
+    "app.tests.helpers:fake": [
+      "418:tests now scanned"
+    ]
+  },
+  "absent": [
+    "app.generated.client:call",
+    "app.legacy.old:old_view",
+    "legacy.compat:shim"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Pragmas on the line where a call expression starts drop that call site (or its matching errors); in a multi-line statement each call is matched on its own start line (4.8).",
+  "functions": {
+    "app.views:ignore_matching": [
+      "Conflict"
+    ],
+    "app.views:multiline_outer_line": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:multiline_inner_line": [
+      "Gone"
+    ],
+    "app.views:only_one_of_two_lines": [
+      "NotFound",
+      "Conflict"
+    ]
+  },
+  "absent": [
+    "app.views:assigned",
+    "app.views:awaited",
+    "app.views:ignore_by_status_class",
+    "app.views:ignore_call"
+  ]
+}

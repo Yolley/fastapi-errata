@@ -1,0 +1,12 @@
+{
+  "description": "An errata.toml that is not valid TOML is reported and defaults apply; the scan still runs (7, never-fail).",
+  "functions": {
+    "app.views:not_found": [
+      "404:Not found"
+    ],
+    "app.views:conflict": [
+      "409:Conflict"
+    ]
+  },
+  "absent": []
+}

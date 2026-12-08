@@ -1,0 +1,39 @@
+{
+  "description": "Names resolve through import a.b, import a.b as c, from a import b, from a import b as c, to any dotted depth, and through function-local imports (4.3).",
+  "functions": {
+    "app.services.listing:get_listing": [
+      "NotFound"
+    ],
+    "app.views.plain_import:raise_conflict": [
+      "Conflict"
+    ],
+    "app.views.plain_import:call_listing": [
+      "NotFound"
+    ],
+    "app.views.import_as:raise_gone": [
+      "Gone"
+    ],
+    "app.views.import_as:call_listing": [
+      "NotFound"
+    ],
+    "app.views.from_module:raise_bad": [
+      "BadRequest"
+    ],
+    "app.views.from_module:call_listing": [
+      "NotFound"
+    ],
+    "app.views.from_module_as:raise_missing": [
+      "NotFound"
+    ],
+    "app.views.from_module_as:call_listing": [
+      "NotFound"
+    ],
+    "app.views.local_import:lazy": [
+      "Gone"
+    ],
+    "app.views.local_import:lazy_module": [
+      "NotFound"
+    ]
+  },
+  "absent": []
+}

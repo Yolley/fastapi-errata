@@ -1,0 +1,29 @@
+{
+  "description": "Class attributes come from simple assignments NAME = expr and NAME: T = expr; a bare annotation NAME: T and a tuple assignment bind nothing, so the self.STATUS_CODE / self.DETAIL lookup of Base's initializer continues to the base (4.2, 4.4).",
+  "errors": {
+    "AnnotatedOnly": {
+      "status": 400,
+      "detail": "Base detail"
+    },
+    "AnnotatedValue": {
+      "status": 422,
+      "detail": "Annotated value"
+    },
+    "TupleAssigned": {
+      "status": 400,
+      "detail": "Base detail"
+    }
+  },
+  "functions": {
+    "app.views:annotated_only": [
+      "AnnotatedOnly"
+    ],
+    "app.views:annotated_value": [
+      "AnnotatedValue"
+    ],
+    "app.views:tuple_assigned": [
+      "TupleAssigned"
+    ]
+  },
+  "absent": []
+}

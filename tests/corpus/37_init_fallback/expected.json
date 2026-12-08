@@ -1,0 +1,107 @@
+{
+  "description": "Initializer chain: the first __init__ along the linearization decides each field it passes to super().__init__ (keyword or positional), beating class attributes on the class and on ancestors; a field it does not pass continues to the next __init__, field by field; an __init__ without a base-initializer call ends the chain and class attributes apply; class attributes also fill a field no initializer passes (4.4).",
+  "errors": {
+    "KeywordInit": {
+      "status": 404,
+      "detail": "Keyword init",
+      "detail_hint": null
+    },
+    "PositionalInit": {
+      "status": 409,
+      "detail": "Positional init"
+    },
+    "StatusFormInit": {
+      "status": 403,
+      "detail": "Forbidden"
+    },
+    "DynamicDetailInit": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": null
+    },
+    "StatusOnlyInit": {
+      "status": 401,
+      "detail": null,
+      "detail_hint": null
+    },
+    "InitBeatsOwnAttr": {
+      "status": 400,
+      "detail": "From init",
+      "detail_hint": null
+    },
+    "AttrWhenInitOmitsDetail": {
+      "status": 400,
+      "detail": "From attribute",
+      "detail_hint": null
+    },
+    "InheritsInit": {
+      "status": 404,
+      "detail": "Keyword init"
+    },
+    "InitBeatsAncestorAttr": {
+      "status": 409,
+      "detail": "From init"
+    },
+    "OwnInitWithoutArguments": {
+      "status": 404,
+      "detail": "Keyword init"
+    },
+    "DetailLevel": {
+      "status": 409,
+      "detail": "Detail from the subclass"
+    },
+    "ChainEndsAttrs": {
+      "status": 418,
+      "detail": "Attributes after the chain ends"
+    },
+    "SubclassAttrBelowInit": {
+      "status": 404,
+      "detail": "Keyword init",
+      "detail_hint": null
+    }
+  },
+  "functions": {
+    "app.views:raise_keyword_init": [
+      "KeywordInit"
+    ],
+    "app.views:raise_positional_init": [
+      "PositionalInit"
+    ],
+    "app.views:raise_status_form_init": [
+      "StatusFormInit"
+    ],
+    "app.views:raise_dynamic_detail_init": [
+      "DynamicDetailInit"
+    ],
+    "app.views:raise_status_only_init": [
+      "StatusOnlyInit"
+    ],
+    "app.views:raise_init_beats_own_attr": [
+      "InitBeatsOwnAttr"
+    ],
+    "app.views:raise_attr_when_init_omits_detail": [
+      "AttrWhenInitOmitsDetail"
+    ],
+    "app.views:raise_inherits_init": [
+      "InheritsInit"
+    ],
+    "app.views:raise_init_beats_ancestor_attr": [
+      "InitBeatsAncestorAttr"
+    ],
+    "app.views:raise_own_init_without_arguments": [
+      "OwnInitWithoutArguments"
+    ],
+    "app.views:raise_detail_level": [
+      "DetailLevel"
+    ],
+    "app.views:raise_chain_ends_attrs": [
+      "ChainEndsAttrs"
+    ],
+    "app.views:raise_subclass_attr_below_init": [
+      "SubclassAttrBelowInit"
+    ]
+  },
+  "absent": [
+    "app.views:raise_chain_ends_no_attrs"
+  ]
+}

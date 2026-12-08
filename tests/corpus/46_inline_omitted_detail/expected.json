@@ -1,0 +1,89 @@
+{
+  "description": "An inline call of FastAPI's or Starlette's HTTPException with the detail omitted has the status's standard reason phrase as detail (and merges with the same phrase written out); a custom base class (scanned or another framework) gives null; an explicit detail=None, a dynamic detail and a status without a standard phrase give null; an error class never gets a reason phrase (4.5, 3).",
+  "errors": {
+    "404:Not Found": {
+      "status": 404,
+      "detail": "Not Found",
+      "module": null,
+      "name": null,
+      "code": null,
+      "bases": []
+    },
+    "503:Service Unavailable": {
+      "status": 503,
+      "detail": "Service Unavailable"
+    },
+    "403:Forbidden": {
+      "status": 403,
+      "detail": "Forbidden"
+    },
+    "409:Conflict": {
+      "status": 409,
+      "detail": "Conflict"
+    },
+    "401:Unauthorized": {
+      "status": 401,
+      "detail": "Unauthorized"
+    },
+    "404:?": {
+      "status": 404,
+      "detail": null,
+      "name": null
+    },
+    "499:?": {
+      "status": 499,
+      "detail": null
+    },
+    "503:?": {
+      "status": 503,
+      "detail": null
+    },
+    "BareClass": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": null
+    }
+  },
+  "functions": {
+    "app.views:keyword_status_only": [
+      "404:Not Found"
+    ],
+    "app.views:positional_status_only": [
+      "503:Service Unavailable"
+    ],
+    "app.views:dotted_base_status_constant": [
+      "403:Forbidden"
+    ],
+    "app.views:starlette_status_only": [
+      "409:Conflict"
+    ],
+    "app.views:headers_only": [
+      "401:Unauthorized"
+    ],
+    "app.views:omitted_and_written_phrase_merge": [
+      "404:Not Found"
+    ],
+    "app.views:explicit_detail": [
+      "404:Item missing"
+    ],
+    "app.views:explicit_none_detail": [
+      "404:?"
+    ],
+    "app.views:dynamic_detail": [
+      "404:?"
+    ],
+    "app.views:nonstandard_status": [
+      "499:?"
+    ],
+    "app.views:custom_scanned_base": [
+      "503:?"
+    ],
+    "app.views:custom_external_base": [
+      "404:?"
+    ],
+    "app.views:class_without_detail": [
+      "BareClass"
+    ]
+  },
+  "absent": []
+}

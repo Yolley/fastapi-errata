@@ -1,0 +1,54 @@
+{
+  "description": "raise X, raise X(...), with from, parenthesised, conditional (A if c else B, nested) and A or B forms contribute every branch; non-HTTP and unresolved exceptions contribute nothing (4.5). A custom message passed at the raise site does not change the error; because AppError's initializer passes detail=detail or self.DETAIL, the detail is null with DETAIL as the hint (4.4).",
+  "errors": {
+    "NotFound": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": "Not found"
+    }
+  },
+  "functions": {
+    "app.views:bare_class": [
+      "NotFound"
+    ],
+    "app.views:called": [
+      "NotFound"
+    ],
+    "app.views:with_arguments": [
+      "NotFound"
+    ],
+    "app.views:chained": [
+      "Conflict"
+    ],
+    "app.views:from_none": [
+      "Gone"
+    ],
+    "app.views:parenthesised": [
+      "NotFound"
+    ],
+    "app.views:via_module_alias": [
+      "BadRequest"
+    ],
+    "app.views:conditional_called": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:conditional_instances": [
+      "NotFound",
+      "Conflict"
+    ],
+    "app.views:nested_conditional": [
+      "NotFound",
+      "Conflict",
+      "Gone"
+    ],
+    "app.views:or_expression": [
+      "BadRequest"
+    ]
+  },
+  "absent": [
+    "app.views:builtin_class",
+    "app.views:builtin_error",
+    "app.views:unresolved_name"
+  ]
+}

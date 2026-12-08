@@ -1,0 +1,328 @@
+{
+  "description": "A realistic FastAPI service: DetailedHTTPException hierarchy with screaming-snake codes, get_one_item raising parameter, module-alias service calls, class-based auth dependencies with context classes and super(), a rate limiter that swallows Redis failures, ClientResponseError re-raise, inline errors, add_task vs to_thread; a payouts module with XServiceDependency = Annotated[XService, Depends(...)] aliases, a Signer protocol with a KMS implementation reached through a protocol-typed parameter and a self attribute, a reason-appending error calling HTTPException.__init__(self, ...) (null detail with a hint), except DetailedHTTPException: raise before a logging except Exception, and an external swallowing decorator from errata.toml; Depends(...) wiring is not part of the static map (4.4-4.9).",
+  "errors": {
+    "NotFound": {
+      "status": 404,
+      "detail": "Requested resource not found",
+      "code": "NOT_FOUND",
+      "module": "app.lib.errors",
+      "bases": [
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "ListingNotFound": {
+      "status": 404,
+      "detail": "Listing not found",
+      "code": "LISTING_NOT_FOUND",
+      "module": "app.listings.errors",
+      "name": "ListingNotFound",
+      "bases": [
+        "app.lib.errors:NotFound",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "ListingAlreadyExists": {
+      "status": 409,
+      "detail": "A listing with this slug already exists. Choose another slug or update the existing listing.",
+      "code": "LISTING_ALREADY_EXISTS",
+      "bases": [
+        "app.lib.errors:Conflict",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "ListingNotOwned": {
+      "status": 403,
+      "detail": "Listing belongs to another user",
+      "code": "LISTING_FORBIDDEN"
+    },
+    "AuthRequired": {
+      "status": 401,
+      "detail": "Authentication required",
+      "code": "AUTH_REQUIRED",
+      "bases": [
+        "app.lib.errors:NotAuthenticated",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "InvalidSession": {
+      "status": 401,
+      "detail": "Session is invalid or expired",
+      "code": "INVALID_SESSION"
+    },
+    "KYCNotApproved": {
+      "status": 403,
+      "detail": "Identity verification is required for this action. Complete KYC in the account settings.",
+      "code": "KYC_NOT_APPROVED"
+    },
+    "UserBanned": {
+      "status": 403,
+      "detail": "User is banned",
+      "code": "USER_BANNED"
+    },
+    "PermissionDenied": {
+      "status": 403,
+      "detail": "Permission denied",
+      "code": "PERMISSION_DENIED"
+    },
+    "TooManyRequests": {
+      "status": 429,
+      "detail": "Too many requests",
+      "code": "TOO_MANY_REQUESTS"
+    },
+    "SessionStoreUnavailable": {
+      "status": 503,
+      "detail": "Session store unavailable",
+      "code": "SESSION_STORE_UNAVAILABLE",
+      "bases": [
+        "app.lib.errors:ServiceUnavailable",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "ServiceUnavailable": {
+      "status": 503,
+      "detail": "Service temporarily unavailable"
+    },
+    "BadRequest": {
+      "status": 400,
+      "detail": "Bad request",
+      "code": "BAD_REQUEST"
+    },
+    "UserNotFound": {
+      "status": 404,
+      "detail": "User not found",
+      "code": "USER_NOT_FOUND"
+    },
+    "WarehouseDoesNotExist": {
+      "status": 404,
+      "detail": "Warehouse does not exist",
+      "code": "WAREHOUSE_DOES_NOT_EXIST"
+    },
+    "WarehouseApiUnavailable": {
+      "status": 503,
+      "detail": "Warehouse API unavailable"
+    },
+    "404:Warehouse not found": {
+      "status": 404,
+      "module": null,
+      "name": null,
+      "code": null,
+      "bases": []
+    },
+    "400:?": {
+      "status": 400,
+      "detail": null,
+      "code": null
+    },
+    "422:Price must be positive": {
+      "status": 422,
+      "code": null
+    },
+    "PayoutNotFound": {
+      "status": 404,
+      "detail": "Payout not found",
+      "detail_hint": null,
+      "code": "PAYOUT_NOT_FOUND",
+      "module": "app.payouts.errors",
+      "bases": [
+        "app.lib.errors:NotFound",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "PayoutRejected": {
+      "status": 409,
+      "detail": null,
+      "detail_hint": "Payout rejected",
+      "code": "PAYOUT_REJECTED",
+      "module": "app.payouts.errors",
+      "name": "PayoutRejected",
+      "bases": [
+        "app.lib.errors:Conflict",
+        "app.lib.errors:DetailedHTTPException"
+      ]
+    },
+    "500:Payout webhook not configured": {
+      "status": 500,
+      "code": null,
+      "detail_hint": null
+    }
+  },
+  "functions": {
+    "app.lib.rate_limit:RateLimiter.enforce": [
+      "TooManyRequests"
+    ],
+    "app.lib.rate_limit:RateLimiter.__call__": [
+      "TooManyRequests"
+    ],
+    "app.health:health": [
+      "ServiceUnavailable"
+    ],
+    "app.auth.session:SessionStore.load_user": [
+      "SessionStoreUnavailable"
+    ],
+    "app.auth.dependencies:BaseUserAuthDependency.__call__": [
+      "AuthRequired",
+      "InvalidSession",
+      "SessionStoreUnavailable"
+    ],
+    "app.auth.dependencies:UserAuthDependency.__call__": [
+      "AuthRequired",
+      "InvalidSession",
+      "SessionStoreUnavailable",
+      "UserBanned"
+    ],
+    "app.auth.dependencies:KYCUserAuthDependency.__call__": [
+      "AuthRequired",
+      "InvalidSession",
+      "SessionStoreUnavailable",
+      "UserBanned",
+      "KYCNotApproved"
+    ],
+    "app.auth.dependencies:AdminAuthDependency.__call__": [
+      "AuthRequired",
+      "InvalidSession",
+      "SessionStoreUnavailable",
+      "PermissionDenied"
+    ],
+    "app.auth.dependencies:UserAuthDependency.validate_entity": [
+      "UserBanned"
+    ],
+    "app.auth.dependencies:KYCUserAuthDependency.validate_entity": [
+      "UserBanned",
+      "KYCNotApproved"
+    ],
+    "app.auth.dependencies:AdminAuthDependency.validate_entity": [
+      "PermissionDenied"
+    ],
+    "app.listings.service:get_listing": [
+      "ListingNotFound"
+    ],
+    "app.listings.service:find_by_slug": [
+      "NotFound"
+    ],
+    "app.listings.service:create_listing": [
+      "NotFound",
+      "ListingAlreadyExists"
+    ],
+    "app.listings.service:update_listing": [
+      "ListingNotFound",
+      "ListingNotOwned",
+      "422:Price must be positive"
+    ],
+    "app.listings.service:reindex_search": [
+      "ServiceUnavailable"
+    ],
+    "app.listings.service:render_thumbnail": [
+      "BadRequest"
+    ],
+    "app.listings.router:get_listing": [
+      "ListingNotFound"
+    ],
+    "app.listings.router:create_listing": [
+      "NotFound",
+      "ListingAlreadyExists"
+    ],
+    "app.listings.router:import_listings": [
+      "TooManyRequests",
+      "NotFound",
+      "ListingAlreadyExists"
+    ],
+    "app.listings.router:update_listing": [
+      "ListingNotFound",
+      "ListingNotOwned",
+      "422:Price must be positive"
+    ],
+    "app.listings.router:archive_listing": [
+      "ListingNotFound"
+    ],
+    "app.listings.router:upload_thumbnail": [
+      "ListingNotFound",
+      "BadRequest"
+    ],
+    "app.users.service:get_user": [
+      "UserNotFound"
+    ],
+    "app.users.router:read_user": [
+      "UserNotFound"
+    ],
+    "app.warehouses.client:fetch_warehouse": [
+      "WarehouseDoesNotExist"
+    ],
+    "app.warehouses.client:list_claims": [
+      "400:?",
+      "WarehouseDoesNotExist",
+      "404:Warehouse not found",
+      "WarehouseApiUnavailable"
+    ],
+    "app.warehouses.router:get_warehouse": [
+      "WarehouseDoesNotExist"
+    ],
+    "app.warehouses.router:get_claims": [
+      "400:?",
+      "WarehouseDoesNotExist",
+      "404:Warehouse not found",
+      "WarehouseApiUnavailable"
+    ],
+    "app.payouts.signing:KmsSigner.sign": [
+      "ServiceUnavailable"
+    ],
+    "app.payouts.signing:KmsSigner.public_key": [
+      "ServiceUnavailable"
+    ],
+    "app.payouts.service:PayoutService.get_payout": [
+      "PayoutNotFound"
+    ],
+    "app.payouts.service:PayoutService.approve": [
+      "PayoutNotFound",
+      "PayoutRejected",
+      "ServiceUnavailable"
+    ],
+    "app.payouts.service:notify_webhook": [
+      "500:Payout webhook not configured"
+    ],
+    "app.payouts.service:approve_and_notify": [
+      "PayoutNotFound",
+      "PayoutRejected",
+      "ServiceUnavailable"
+    ],
+    "app.payouts.rates:fetch_rates": [
+      "ServiceUnavailable"
+    ],
+    "app.payouts.router:get_payout": [
+      "PayoutNotFound"
+    ],
+    "app.payouts.router:approve_payout": [
+      "PayoutNotFound",
+      "PayoutRejected",
+      "ServiceUnavailable"
+    ],
+    "app.payouts.router:signer_public_key": [
+      "ServiceUnavailable"
+    ]
+  },
+  "absent": [
+    "app.auth.dependencies:BaseUserAuthDependency.__init__",
+    "app.auth.dependencies:BaseUserAuthDependency.validate_entity",
+    "app.auth.session:SessionStore.__init__",
+    "app.auth.session:provide_session_store",
+    "app.warehouses.router:warehouse_status",
+    "app.warehouses.router:provide_http",
+    "app.lib.db:get_one_item",
+    "app.lib.db:provide_session",
+    "app.lib.errors:DetailedHTTPException.__init__",
+    "app.lib.errors:NotAuthenticated.__init__",
+    "app.lib.rate_limit:RateLimiter.__init__",
+    "app.payouts.errors:PayoutRejected.__init__",
+    "app.payouts.rates:refresh_exchange_rates",
+    "app.payouts.router:refresh_rates",
+    "app.payouts.service:PayoutService.__init__",
+    "app.payouts.service:provide_payout_service",
+    "app.payouts.signing:KmsSigner.__init__",
+    "app.payouts.signing:LocalSigner.public_key",
+    "app.payouts.signing:LocalSigner.sign",
+    "app.payouts.signing:Signer.public_key",
+    "app.payouts.signing:Signer.sign",
+    "app.payouts.signing:provide_signer",
+    "app.tests.fakes:fake_listing_lookup",
+    "app.users.router:read_me"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "description": "except* is treated like except: swallowing and re-raising (bare or of its own bound name), handler order, tuples, base classes and unrelated types behave as for except (4.7).",
+  "functions": {
+    "app.views:star_swallow": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:star_bare_reraise": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:star_named_reraise": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:star_order": [
+      "NotFound",
+      "ListingNotFound"
+    ],
+    "app.views:star_tuple": [
+      "404:inline"
+    ],
+    "app.views:star_unrelated": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ]
+  },
+  "absent": [
+    "app.views:star_base_class"
+  ]
+}

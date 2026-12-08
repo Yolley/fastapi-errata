@@ -1,0 +1,52 @@
+{
+  "description": "A function decorated with a configured swallowing decorator is guarded as a whole by one swallowing handler: it catches what the first positional or exception= argument names (an error class with its subclasses, a tuple, an unrelated exception, a base class), and Exception when the decorator is bare, called without arguments, or called with other keywords only; raise sites in the body are guarded too, and callers see only what leaves the function (4.7, 7).",
+  "functions": {
+    "app.calls:fails_all": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:keyword_error_class": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:positional_error_class": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:positional_with_other_keywords": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:keyword_tuple": [
+      "404:inline"
+    ],
+    "app.jobs:positional_tuple_with_unrelated": [
+      "NotFound",
+      "ListingNotFound",
+      "404:inline"
+    ],
+    "app.jobs:unrelated_exception": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.jobs:direct_raise": [
+      "NotFound"
+    ],
+    "app.jobs:calls_keyword_error_class": [
+      "Conflict",
+      "404:inline"
+    ]
+  },
+  "absent": [
+    "app.jobs:bare",
+    "app.jobs:base_class",
+    "app.jobs:called_without_argument",
+    "app.jobs:calls_bare",
+    "app.jobs:explicit_exception",
+    "app.jobs:other_keywords_only"
+  ]
+}

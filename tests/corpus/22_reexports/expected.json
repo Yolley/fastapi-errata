@@ -1,0 +1,44 @@
+{
+  "description": "Names re-exported through package __init__ files (also renamed, also two levels up) resolve to where they are defined; the error's module is the defining module (4.3).",
+  "errors": {
+    "NotFound": {
+      "status": 404,
+      "module": "app.errors.base",
+      "name": "NotFound",
+      "detail": "Not found"
+    },
+    "ListingNotFound": {
+      "status": 404,
+      "module": "app.errors.listing",
+      "name": "ListingNotFound",
+      "detail": "Listing not found",
+      "bases": [
+        "app.errors.base:NotFound",
+        "app.errors.base:AppError"
+      ]
+    }
+  },
+  "functions": {
+    "app.services.listing:get_listing": [
+      "ListingNotFound"
+    ],
+    "app.routes:via_top_level_reexport": [
+      "NotFound"
+    ],
+    "app.routes:via_package_function": [
+      "ListingNotFound"
+    ],
+    "app.routes:via_submodule_alias": [
+      "ListingNotFound"
+    ],
+    "app.routes:via_dotted_package": [
+      "ListingNotFound"
+    ],
+    "app.routes:via_renamed_reexport": [
+      "ListingNotFound"
+    ]
+  },
+  "absent": [
+    "app.services:get_listing"
+  ]
+}

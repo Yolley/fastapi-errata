@@ -1,0 +1,30 @@
+{
+  "description": "Only sites in a try body are guarded; sites in handlers, else, finally and after the try are not, and a handler for an unrelated class or a try without handlers masks nothing (4.7).",
+  "functions": {
+    "app.views:call_in_else": [
+      "NotFound"
+    ],
+    "app.views:call_in_finally": [
+      "NotFound"
+    ],
+    "app.views:call_in_handler": [
+      "NotFound"
+    ],
+    "app.views:raise_in_handler": [
+      "Gone"
+    ],
+    "app.views:after_try": [
+      "NotFound"
+    ],
+    "app.views:unrelated_handler": [
+      "NotFound"
+    ],
+    "app.views:try_finally_only": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:call_in_body",
+    "app.views:raise_in_body"
+  ]
+}

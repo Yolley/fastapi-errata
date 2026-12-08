@@ -1,0 +1,703 @@
+{
+ "description": "Pattern grammar of spec section 4.8, shared by the Rust and Python implementations. Each case is matched against every error of `errors`; `matches` lists the ids that match, in table order. An invalid pattern matches nothing.",
+ "errors": [
+  {
+   "id": "not_found",
+   "status": 404,
+   "module": "app.lib.errors",
+   "name": "NotFound",
+   "code": "NOT_FOUND",
+   "bases": [
+    "app.lib.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "id": "listing_not_found",
+   "status": 404,
+   "module": "app.errors",
+   "name": "ListingNotFound",
+   "code": "LISTING_NOT_FOUND",
+   "bases": [
+    "app.lib.errors:NotFound",
+    "app.lib.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "id": "held",
+   "status": 409,
+   "module": "app.errors",
+   "name": "Locks.Held",
+   "code": "HELD",
+   "bases": [
+    "app.lib.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "id": "clash",
+   "status": 409,
+   "module": "app.errors",
+   "name": "Clash",
+   "code": "NotFound",
+   "bases": [
+    "app.lib.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "id": "bad_gateway",
+   "status": 502,
+   "module": "app.errors",
+   "name": "BadGateway",
+   "code": null,
+   "bases": [
+    "app.lib.errors:DetailedHTTPException"
+   ]
+  },
+  {
+   "id": "aerger",
+   "status": 400,
+   "module": "app.fehler",
+   "name": "Ärger",
+   "code": "ÄRGER",
+   "bases": []
+  },
+  {
+   "id": "inline_404",
+   "status": 404,
+   "module": null,
+   "name": null,
+   "code": null,
+   "bases": []
+  },
+  {
+   "id": "inline_500",
+   "status": 500,
+   "module": null,
+   "name": null,
+   "code": null,
+   "bases": []
+  }
+ ],
+ "cases": [
+  {
+   "pattern": "404",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": "  404  ",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": "\t404\n",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": " 404　",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": "100",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "599",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "500",
+   "valid": true,
+   "matches": [
+    "inline_500"
+   ]
+  },
+  {
+   "pattern": "502",
+   "valid": true,
+   "matches": [
+    "bad_gateway"
+   ]
+  },
+  {
+   "pattern": "409",
+   "valid": true,
+   "matches": [
+    "held",
+    "clash"
+   ]
+  },
+  {
+   "pattern": "4xx",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "held",
+    "clash",
+    "aerger",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": "4XX",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "held",
+    "clash",
+    "aerger",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": "4xX",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "held",
+    "clash",
+    "aerger",
+    "inline_404"
+   ]
+  },
+  {
+   "pattern": "5xx",
+   "valid": true,
+   "matches": [
+    "bad_gateway",
+    "inline_500"
+   ]
+  },
+  {
+   "pattern": "1xx",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": " 5Xx ",
+   "valid": true,
+   "matches": [
+    "bad_gateway",
+    "inline_500"
+   ]
+  },
+  {
+   "pattern": "NotFound",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "clash"
+   ]
+  },
+  {
+   "pattern": "ListingNotFound",
+   "valid": true,
+   "matches": [
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "LISTING_NOT_FOUND",
+   "valid": true,
+   "matches": [
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "Held",
+   "valid": true,
+   "matches": [
+    "held"
+   ]
+  },
+  {
+   "pattern": "Locks",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "HELD",
+   "valid": true,
+   "matches": [
+    "held"
+   ]
+  },
+  {
+   "pattern": "BadGateway",
+   "valid": true,
+   "matches": [
+    "bad_gateway"
+   ]
+  },
+  {
+   "pattern": "Ärger",
+   "valid": true,
+   "matches": [
+    "aerger"
+   ]
+  },
+  {
+   "pattern": "ÄRGER",
+   "valid": true,
+   "matches": [
+    "aerger"
+   ]
+  },
+  {
+   "pattern": "DetailedHTTPException",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "HTTPException",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "_private",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "class",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "Unknown",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "Café",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "NotFound+",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "NotFound +",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "  NotFound   +  ",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "NOT_FOUND+",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "LISTING_NOT_FOUND+",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "DetailedHTTPException+",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "held",
+    "clash",
+    "bad_gateway"
+   ]
+  },
+  {
+   "pattern": "BadGateway+",
+   "valid": true,
+   "matches": [
+    "bad_gateway"
+   ]
+  },
+  {
+   "pattern": "Ärger+",
+   "valid": true,
+   "matches": [
+    "aerger"
+   ]
+  },
+  {
+   "pattern": "HTTPException+",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "app.errors.ListingNotFound",
+   "valid": true,
+   "matches": [
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "app.errors:ListingNotFound",
+   "valid": true,
+   "matches": [
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "app:errors:ListingNotFound",
+   "valid": true,
+   "matches": [
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "app.errors.Locks.Held",
+   "valid": true,
+   "matches": [
+    "held"
+   ]
+  },
+  {
+   "pattern": "app.errors:Locks.Held",
+   "valid": true,
+   "matches": [
+    "held"
+   ]
+  },
+  {
+   "pattern": "app.errors.Locks:Held",
+   "valid": true,
+   "matches": [
+    "held"
+   ]
+  },
+  {
+   "pattern": "app:errors:Locks:Held",
+   "valid": true,
+   "matches": [
+    "held"
+   ]
+  },
+  {
+   "pattern": "app.lib.errors.NotFound",
+   "valid": true,
+   "matches": [
+    "not_found"
+   ]
+  },
+  {
+   "pattern": "app.lib.errors:NotFound+",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "app.lib.errors.NotFound +",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found"
+   ]
+  },
+  {
+   "pattern": "app.lib.errors.DetailedHTTPException+",
+   "valid": true,
+   "matches": [
+    "not_found",
+    "listing_not_found",
+    "held",
+    "clash",
+    "bad_gateway"
+   ]
+  },
+  {
+   "pattern": "app.lib.errors.DetailedHTTPException",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "errors.NotFound",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "errors.NotFound+",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "app.fehler.Ärger",
+   "valid": true,
+   "matches": [
+    "aerger"
+   ]
+  },
+  {
+   "pattern": "app.errors.NOT_FOUND",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "a:b:c",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "a.b",
+   "valid": true,
+   "matches": []
+  },
+  {
+   "pattern": "",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "   ",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "+",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": " + ",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "++",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "600",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "099",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "000",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "999",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "40",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "4044",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "6xx",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "0xx",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "9xx",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "4x",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "4xxx",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "4x4",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "404+",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "4xx+",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "404 +",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "5XX +",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "NotFound++",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "NotFound+ +",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "+NotFound",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "a..b",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": ".a",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "a.",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": ":a",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "a:",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "a::b",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "a.:b",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "a b",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "Not Found",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "1abc",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "app.1errors.X",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "Not-Found",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "NotFound*",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "app/errors.X",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "٤٠٤",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "4ｘｘ",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "\u001f404",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "404\u001f",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "404​",
+   "valid": false,
+   "matches": []
+  },
+  {
+   "pattern": "Not​Found",
+   "valid": false,
+   "matches": []
+  }
+ ]
+}

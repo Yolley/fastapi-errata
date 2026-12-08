@@ -1,0 +1,79 @@
+name: Publish
+
+# Releases `fastapi-errata` to PyPI when a `v*` tag is pushed, through PyPI trusted publishing: the job proves its
+# identity with a short-lived OIDC token, so no API token is stored anywhere.
+#
+# One-time setup on PyPI (project settings → Publishing, or a "pending publisher" before the first release):
+#   owner and repository of this repo, workflow `publish.yml`, environment `pypi`.
+#
+# Build and publish are separated on purpose:
+#   - `ci` (ci.yml) compiles and tests. It runs dependency code (build scripts, proc macros) and holds no credential.
+#   - `publish` is the only job that can obtain the OIDC token, and runs no code from this repository or its
+#     dependencies: it does not check the repository out, it downloads the artifacts `ci` built and uploads them.
+#     A compromised build dependency therefore cannot publish.
+#   The publish job must stay in this file: PyPI matches the workflow that requests the token, and does not accept
+#   one requested from inside a reusable workflow.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: Publish to PyPI
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Add required reviewers to this environment to put a human approval in front of every release.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/fastapi-errata/
+    permissions:
+      id-token: write # the OIDC token PyPI exchanges for a one-time upload token; nothing else is granted
+      contents: read
+    steps:
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.5"
+          enable-cache: false
+
+      - name: Download the artifacts built by CI
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+
+      - name: Check that the tag is the version being published
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          shasum -a 256 dist/*
+          count=0
+          for file in dist/*; do
+            case "$(basename "$file")" in
+              fastapi_errata-"$version"-*.whl | fastapi_errata-"$version".tar.gz) count=$((count + 1)) ;;
+              *) echo "::error::$(basename "$file") is not version $version (tag $TAG)"; exit 1 ;;
+            esac
+          done
+          # Four wheels and the sdist; fewer means a build job produced nothing.
+          if [ "$count" -lt 5 ]; then echo "::error::expected 5 artifacts, found $count"; exit 1; fi
+
+      - name: Publish
+        run: uv publish --trusted-publishing always dist/*

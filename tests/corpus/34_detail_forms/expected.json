@@ -1,0 +1,128 @@
+{
+  "description": "Detail forms, read through Base's initializer argument self.DETAIL: string literal, implicit concatenation, parentheses, triple quotes, module/class constants (also chained, also StrEnum members); f-strings, + concatenation and calls give null; an initializer that never passes detail and no detail attribute give null with no hint (4.4).",
+  "errors": {
+    "PlainLiteral": {
+      "status": 400,
+      "detail": "Plain literal"
+    },
+    "ImplicitConcat": {
+      "status": 400,
+      "detail": "Implicit concatenation"
+    },
+    "Parenthesised": {
+      "status": 400,
+      "detail": "A long message that spans lines"
+    },
+    "TripleQuoted": {
+      "status": 400,
+      "detail": "Triple quoted"
+    },
+    "ModuleConst": {
+      "status": 400,
+      "detail": "Listing is gone"
+    },
+    "ModuleConstViaModule": {
+      "status": 400,
+      "detail": "Listing is gone"
+    },
+    "LocalModuleConst": {
+      "status": 400,
+      "detail": "Defined next to the class"
+    },
+    "ConstChain": {
+      "status": 400,
+      "detail": "Listing is gone"
+    },
+    "ClassConst": {
+      "status": 400,
+      "detail": "Mission not found"
+    },
+    "ClassConstParenthesised": {
+      "status": 400,
+      "detail": "Wrapped message"
+    },
+    "StrEnumMember": {
+      "status": 400,
+      "detail": "Slow down"
+    },
+    "FString": {
+      "status": 400,
+      "detail": null
+    },
+    "Concatenated": {
+      "status": 400,
+      "detail": null
+    },
+    "Formatted": {
+      "status": 400,
+      "detail": null
+    },
+    "FromCall": {
+      "status": 400,
+      "detail": null
+    },
+    "InheritedDetail": {
+      "status": 422,
+      "detail": "Plain literal"
+    },
+    "NoDetail": {
+      "status": 404,
+      "detail": null,
+      "detail_hint": null
+    }
+  },
+  "functions": {
+    "app.views:raise_plain_literal": [
+      "PlainLiteral"
+    ],
+    "app.views:raise_implicit_concat": [
+      "ImplicitConcat"
+    ],
+    "app.views:raise_parenthesised": [
+      "Parenthesised"
+    ],
+    "app.views:raise_triple_quoted": [
+      "TripleQuoted"
+    ],
+    "app.views:raise_module_const": [
+      "ModuleConst"
+    ],
+    "app.views:raise_module_const_via_module": [
+      "ModuleConstViaModule"
+    ],
+    "app.views:raise_local_module_const": [
+      "LocalModuleConst"
+    ],
+    "app.views:raise_const_chain": [
+      "ConstChain"
+    ],
+    "app.views:raise_class_const": [
+      "ClassConst"
+    ],
+    "app.views:raise_class_const_parenthesised": [
+      "ClassConstParenthesised"
+    ],
+    "app.views:raise_str_enum_member": [
+      "StrEnumMember"
+    ],
+    "app.views:raise_f_string": [
+      "FString"
+    ],
+    "app.views:raise_concatenated": [
+      "Concatenated"
+    ],
+    "app.views:raise_formatted": [
+      "Formatted"
+    ],
+    "app.views:raise_from_call": [
+      "FromCall"
+    ],
+    "app.views:raise_inherited_detail": [
+      "InheritedDetail"
+    ],
+    "app.views:raise_no_detail": [
+      "NoDetail"
+    ]
+  },
+  "absent": []
+}

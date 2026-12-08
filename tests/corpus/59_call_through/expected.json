@@ -1,0 +1,28 @@
+{
+  "description": "The default call-through helpers (asyncio.to_thread, run_in_threadpool, anyio run_sync) add an edge to their first positional argument; add_task and run_in_executor do not; lambda bodies still belong to the enclosing function (4.6).",
+  "functions": {
+    "app.views:to_thread": [
+      "BadRequest"
+    ],
+    "app.views:fastapi_pool": [
+      "Conflict"
+    ],
+    "app.views:starlette_pool": [
+      "BadRequest"
+    ],
+    "app.views:anyio_pool": [
+      "Conflict"
+    ],
+    "app.views:to_thread_lambda": [
+      "Conflict"
+    ],
+    "app.views:background_lambda": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.views:background",
+    "app.views:executor",
+    "app.views:reference_only"
+  ]
+}

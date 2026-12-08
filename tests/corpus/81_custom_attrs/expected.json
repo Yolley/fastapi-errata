@@ -1,0 +1,64 @@
+{
+  "description": "status-attrs, detail-attrs and code-attrs replace the defaults and are tried in the configured order when no initializer passes the field; an initializer argument self.X reads attribute X whatever the configuration (OtherRoot); detail_hint comes from the configured detail-attrs only (4.4, 7).",
+  "errors": {
+    "InvalidCursor": {
+      "status": 400,
+      "detail": "Invalid cursor",
+      "code": "INVALID_CURSOR"
+    },
+    "LegacyStatus": {
+      "status": 500,
+      "detail": "Unexpected error",
+      "code": null
+    },
+    "LegacyCode": {
+      "status": 409,
+      "code": null
+    },
+    "SecondDetailAttr": {
+      "status": 422,
+      "detail": "From the second detail attribute"
+    },
+    "OtherRoot": {
+      "status": 400,
+      "detail": "Other root",
+      "code": null
+    },
+    "ReasonAppended": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": "Payment failed"
+    },
+    "HintOnlyFromUnconfigured": {
+      "status": 402,
+      "detail": null,
+      "detail_hint": null
+    }
+  },
+  "functions": {
+    "app.views:invalid_cursor": [
+      "InvalidCursor"
+    ],
+    "app.views:legacy_status": [
+      "LegacyStatus"
+    ],
+    "app.views:legacy_code": [
+      "LegacyCode"
+    ],
+    "app.views:second_detail_attr": [
+      "SecondDetailAttr"
+    ],
+    "app.views:other_root": [
+      "OtherRoot"
+    ],
+    "app.views:reason_appended": [
+      "ReasonAppended"
+    ],
+    "app.views:hint_only_from_unconfigured": [
+      "HintOnlyFromUnconfigured"
+    ]
+  },
+  "absent": [
+    "app.views:other_root_no_init"
+  ]
+}

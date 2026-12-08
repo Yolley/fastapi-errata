@@ -1,0 +1,21 @@
+{
+  "description": "A SCREAMING_SNAKE pattern matches the error code, derived (screaming-snake style) or explicit (4.8).",
+  "errors": {
+    "ListingNotFound": {
+      "code": "LISTING_NOT_FOUND"
+    }
+  },
+  "functions": {
+    "app.views:not_found": [
+      "ListingNotFound"
+    ],
+    "app.views:inline": [
+      "429:Inline rate limit"
+    ]
+  },
+  "absent": [
+    "app.views:not_owned",
+    "app.views:rate_limited",
+    "app.views:throttled"
+  ]
+}

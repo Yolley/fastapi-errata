@@ -1,0 +1,66 @@
+{
+  "description": "A call of a base class itself is an inline error keyed by status and detail (keywords, positionals or mixed, equal ones merge); non-constant detail is null; an omitted detail on fastapi.HTTPException is the status's standard reason phrase; non-constant status drops the site (4.5).",
+  "errors": {
+    "404:Item not found": {
+      "status": 404,
+      "detail": "Item not found",
+      "module": null,
+      "name": null,
+      "code": null,
+      "bases": []
+    },
+    "400:?": {
+      "status": 400,
+      "detail": null,
+      "module": null,
+      "name": null,
+      "detail_hint": null
+    },
+    "401:Unauthorized": {
+      "status": 401,
+      "detail": "Unauthorized",
+      "detail_hint": null
+    }
+  },
+  "functions": {
+    "app.views:keywords": [
+      "404:Item not found"
+    ],
+    "app.views:positional": [
+      "404:Item not found"
+    ],
+    "app.views:mixed": [
+      "404:Item not found"
+    ],
+    "app.views:status_constant": [
+      "409:Already exists"
+    ],
+    "app.views:fstring_detail": [
+      "400:?"
+    ],
+    "app.views:dict_detail": [
+      "400:?"
+    ],
+    "app.views:no_detail": [
+      "401:Unauthorized"
+    ],
+    "app.views:constant_detail": [
+      "410:Item is gone"
+    ],
+    "app.views:with_headers": [
+      "401:Login required"
+    ],
+    "app.views:starlette_base": [
+      "503:Maintenance"
+    ],
+    "app.views:implicit_concat": [
+      "400:Value too long"
+    ],
+    "app.views:from_none": [
+      "422:Unprocessable"
+    ]
+  },
+  "absent": [
+    "app.views:dynamic_status"
+  ]
+}

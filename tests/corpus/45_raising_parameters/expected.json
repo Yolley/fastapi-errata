@@ -1,0 +1,50 @@
+{
+  "description": "A raised parameter belongs to each call site: the argument bound by keyword or position (self skipped for methods), else the default, when it is an error class or a call of one (fail_with(NotFound())); the callee itself gets nothing; a parameter forwarded to another function's raising parameter is not seen (4.6, 8).",
+  "functions": {
+    "app.views:default_used": [
+      "NotFound"
+    ],
+    "app.views:positional": [
+      "Conflict"
+    ],
+    "app.views:keyword": [
+      "Gone"
+    ],
+    "app.views:keyword_alias": [
+      "BadRequest"
+    ],
+    "app.views:allow_none_positional": [
+      "NotFound"
+    ],
+    "app.views:keyword_only_default": [
+      "Gone"
+    ],
+    "app.views:keyword_only_given": [
+      "Conflict"
+    ],
+    "app.views:none_default_given": [
+      "NotFound"
+    ],
+    "app.views:method_positional": [
+      "Conflict"
+    ],
+    "app.views:method_default": [
+      "NotFound"
+    ],
+    "app.views:instance_argument": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.db:Repo.fetch",
+    "app.db:fail_with",
+    "app.db:get_one",
+    "app.db:maybe_raise",
+    "app.db:require",
+    "app.views:calls_forwarded",
+    "app.views:forwarded",
+    "app.views:guarded_call",
+    "app.views:none_default",
+    "app.views:not_an_error_class"
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "description": "The exact pattern grammar, one pattern per site: trimmed; status 100-599 and Nxx (N 1-5, x case-insensitive) match statuses, class and inline alike; one identifier (Unicode included) matches class names and codes; dotted/colon names with ':' and '.' interchangeable anywhere match module.qualname exactly; a trailing '+' (spaces allowed before it) restricts an identifier to classes and adds subclasses, and is invalid on a status; inline errors match status patterns only; base-class names match nothing; 600, 099, 40, 6xx, 0xx, 4xx+, 404+, empty, blank, a..b, 1abc and other malformed patterns match nothing, also next to a valid one (4.8).",
+  "errors": {
+    "Stale": {
+      "status": 409,
+      "code": "Locked"
+    },
+    "Locked": {
+      "status": 423,
+      "code": "LOCKED"
+    },
+    "StillLocked": {
+      "code": "STILL_LOCKED"
+    },
+    "Errors.Nested": {
+      "status": 418,
+      "module": "app.errors",
+      "name": "Errors.Nested"
+    }
+  },
+  "functions": {
+    "app.views:status_other": [
+      "NotFound"
+    ],
+    "app.views:status_class_other": [
+      "Conflict"
+    ],
+    "app.views:invalid_600": [
+      "404:Inline"
+    ],
+    "app.views:invalid_099": [
+      "NotFound"
+    ],
+    "app.views:invalid_two_digits": [
+      "NotFound"
+    ],
+    "app.views:invalid_four_digits": [
+      "NotFound"
+    ],
+    "app.views:invalid_6xx": [
+      "NotFound"
+    ],
+    "app.views:invalid_0xx": [
+      "NotFound"
+    ],
+    "app.views:invalid_40x": [
+      "NotFound"
+    ],
+    "app.views:invalid_4xxx": [
+      "NotFound"
+    ],
+    "app.views:invalid_status_class_plus": [
+      "NotFound"
+    ],
+    "app.views:invalid_status_plus": [
+      "NotFound"
+    ],
+    "app.views:invalid_status_space_plus": [
+      "NotFound"
+    ],
+    "app.views:invalid_empty_brackets": [
+      "NotFound"
+    ],
+    "app.views:invalid_blank": [
+      "NotFound"
+    ],
+    "app.views:invalid_plus_only": [
+      "NotFound"
+    ],
+    "app.views:invalid_double_plus": [
+      "NotFound"
+    ],
+    "app.views:invalid_double_dot": [
+      "NotFound"
+    ],
+    "app.views:invalid_a_dot_dot_b": [
+      "NotFound"
+    ],
+    "app.views:invalid_leading_dot": [
+      "NotFound"
+    ],
+    "app.views:invalid_trailing_colon": [
+      "NotFound"
+    ],
+    "app.views:invalid_digit_start": [
+      "NotFound"
+    ],
+    "app.views:invalid_hyphen": [
+      "NotFound"
+    ],
+    "app.views:invalid_inner_space": [
+      "NotFound"
+    ],
+    "app.views:valid_and_empty": [
+      "Conflict"
+    ],
+    "app.views:identifier_no_subclasses": [
+      "ListingNotFound"
+    ],
+    "app.views:unicode_identifier_other": [
+      "NotFound"
+    ],
+    "app.views:name_not_subclass": [
+      "StillLocked"
+    ],
+    "app.views:plus_classes_only_not_code": [
+      "Stale"
+    ],
+    "app.views:derived_code_not_subclass": [
+      "StillLocked"
+    ],
+    "app.views:code_with_plus_matches_no_class": [
+      "Locked"
+    ],
+    "app.views:inline_class_name": [
+      "409:Inline conflict"
+    ],
+    "app.views:inline_code_like": [
+      "409:Inline conflict"
+    ],
+    "app.views:inline_base_class_name": [
+      "409:Inline conflict"
+    ],
+    "app.views:base_class_name": [
+      "NotFound"
+    ],
+    "app.views:base_class_name_plus": [
+      "NotFound"
+    ],
+    "app.views:project_base_without_plus": [
+      "NotFound"
+    ],
+    "app.views:qualified_nested_missing_outer": [
+      "Errors.Nested"
+    ],
+    "app.views:qualified_partial_module": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:derived_code",
+    "app.views:identifier_trimmed",
+    "app.views:name_matches_class",
+    "app.views:name_matches_code",
+    "app.views:plus_matches_subclass",
+    "app.views:plus_matches_subclasses",
+    "app.views:project_base_plus",
+    "app.views:qualified_all_colons",
+    "app.views:qualified_colon_first",
+    "app.views:qualified_nested_colons",
+    "app.views:qualified_nested_dots",
+    "app.views:qualified_nested_name_only",
+    "app.views:qualified_plus",
+    "app.views:qualified_plus_space",
+    "app.views:qualified_unicode",
+    "app.views:space_before_plus",
+    "app.views:spaces_before_plus",
+    "app.views:status_class_mixed_x",
+    "app.views:status_class_upper_x",
+    "app.views:status_exact",
+    "app.views:status_high_bound",
+    "app.views:status_inline",
+    "app.views:status_low_bound",
+    "app.views:unicode_identifier"
+  ]
+}

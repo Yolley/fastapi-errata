@@ -1,0 +1,31 @@
+{
+  "description": "Names leaving the scanned tree resolve to their external dotted path, through aliases, module attributes and scanned re-exports, which is what base-classes and status forms match (4.3, 4.4).",
+  "errors": {
+    "ViaReexport": {
+      "status": 404,
+      "bases": []
+    },
+    "ViaStarletteAlias": {
+      "status": 401
+    },
+    "ViaModuleAttribute": {
+      "status": 403
+    }
+  },
+  "functions": {
+    "app.views:inline_dotted": [
+      "404:dotted"
+    ],
+    "app.views:inline_starlette": [
+      "502:upstream"
+    ],
+    "app.views:class_errors": [
+      "ViaReexport",
+      "ViaStarletteAlias",
+      "ViaModuleAttribute"
+    ]
+  },
+  "absent": [
+    "app.views:not_http"
+  ]
+}

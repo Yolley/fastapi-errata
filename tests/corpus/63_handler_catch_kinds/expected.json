@@ -1,0 +1,61 @@
+{
+  "description": "A swallowing handler masks a caught error class and its subclasses, everything for a base class, Exception, BaseException or bare except, each member of a tuple, and nothing for other classes or a re-raising handler (4.7).",
+  "functions": {
+    "app.calls:fails_all": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:catches_class": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:catches_subclass_only": [
+      "NotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:catches_project_base": [
+      "404:inline"
+    ],
+    "app.views:catches_tuple": [
+      "404:inline"
+    ],
+    "app.views:catches_value_error": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:catches_non_error_class": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:catches_unresolved": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:exception_conditional_reraise": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:catches_alias": [
+      "Conflict",
+      "404:inline"
+    ]
+  },
+  "absent": [
+    "app.views:catches_bare",
+    "app.views:catches_base_exception",
+    "app.views:catches_exception",
+    "app.views:catches_http_exception",
+    "app.views:catches_starlette_alias"
+  ]
+}

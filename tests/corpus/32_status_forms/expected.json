@@ -1,0 +1,113 @@
+{
+  "description": "Every accepted status form: int literal, dotted HTTP_<ddd>[_WORDS] names, HTTPStatus.<NAME>, and module- or class-level constants bound to those, including inherited status (4.4).",
+  "errors": {
+    "IntLiteral": {
+      "status": 404,
+      "detail": "Base detail"
+    },
+    "FastapiStatus": {
+      "status": 409,
+      "detail": "Base detail"
+    },
+    "StarletteDotted": {
+      "status": 401,
+      "detail": "Base detail"
+    },
+    "BareImported": {
+      "status": 400,
+      "detail": "Base detail"
+    },
+    "DigitsOnly": {
+      "status": 425,
+      "detail": "Base detail"
+    },
+    "HttpStatusEnum": {
+      "status": 403,
+      "detail": "Base detail"
+    },
+    "HttpStatusDotted": {
+      "status": 429,
+      "detail": "Base detail"
+    },
+    "HttpStatusTeapot": {
+      "status": 418,
+      "detail": "Base detail"
+    },
+    "ModuleConstant": {
+      "status": 418,
+      "detail": "Base detail"
+    },
+    "ModuleConstantOfStatus": {
+      "status": 503,
+      "detail": "Base detail"
+    },
+    "LocalConstant": {
+      "status": 402,
+      "detail": "Base detail"
+    },
+    "ClassConstant": {
+      "status": 410,
+      "detail": "Base detail"
+    },
+    "ClassConstantOfHttpStatus": {
+      "status": 423,
+      "detail": "Base detail"
+    },
+    "ModuleAttrConstant": {
+      "status": 418,
+      "detail": "Base detail"
+    },
+    "InheritedStatus": {
+      "status": 409,
+      "detail": "Inherited status"
+    }
+  },
+  "functions": {
+    "app.views:raise_int_literal": [
+      "IntLiteral"
+    ],
+    "app.views:raise_fastapi_status": [
+      "FastapiStatus"
+    ],
+    "app.views:raise_starlette_dotted": [
+      "StarletteDotted"
+    ],
+    "app.views:raise_bare_imported": [
+      "BareImported"
+    ],
+    "app.views:raise_digits_only": [
+      "DigitsOnly"
+    ],
+    "app.views:raise_http_status_enum": [
+      "HttpStatusEnum"
+    ],
+    "app.views:raise_http_status_dotted": [
+      "HttpStatusDotted"
+    ],
+    "app.views:raise_http_status_teapot": [
+      "HttpStatusTeapot"
+    ],
+    "app.views:raise_module_constant": [
+      "ModuleConstant"
+    ],
+    "app.views:raise_module_constant_of_status": [
+      "ModuleConstantOfStatus"
+    ],
+    "app.views:raise_local_constant": [
+      "LocalConstant"
+    ],
+    "app.views:raise_class_constant": [
+      "ClassConstant"
+    ],
+    "app.views:raise_class_constant_of_http_status": [
+      "ClassConstantOfHttpStatus"
+    ],
+    "app.views:raise_module_attr_constant": [
+      "ModuleAttrConstant"
+    ],
+    "app.views:raise_inherited_status": [
+      "InheritedStatus"
+    ]
+  },
+  "absent": []
+}

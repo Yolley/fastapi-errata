@@ -1,0 +1,33 @@
+{
+  "description": "Recursion, mutual recursion (also across an import cycle) and cycles with a masked edge reach the least fixed point, with masking applied per edge (4.9).",
+  "functions": {
+    "app.walk:countdown": [
+      "NotFound"
+    ],
+    "app.walk:ping": [
+      "Conflict",
+      "Gone"
+    ],
+    "app.walk:pong": [
+      "Conflict",
+      "Gone"
+    ],
+    "app.walk:p": [
+      "BadRequest",
+      "Gone"
+    ],
+    "app.walk:q": [
+      "Gone"
+    ],
+    "app.walk:r": [
+      "Gone"
+    ],
+    "app.a:walk_a": [
+      "NotFound"
+    ],
+    "app.b:walk_b": [
+      "NotFound"
+    ]
+  },
+  "absent": []
+}

@@ -1,0 +1,30 @@
+{
+  "description": "C(...) calls C.__init__ found along C's bases, analysed in the context of C; a class without a scanned __init__ contributes nothing (4.6).",
+  "functions": {
+    "app.validators:Validator.__init__": [
+      "BadRequest"
+    ],
+    "app.validators:Validator.check": [
+      "BadRequest"
+    ],
+    "app.validators:StrictValidator.__init__": [
+      "Conflict"
+    ],
+    "app.validators:StrictValidator.check": [
+      "Conflict"
+    ],
+    "app.validators:NoInit.run": [
+      "Gone"
+    ],
+    "app.views:build": [
+      "BadRequest"
+    ],
+    "app.views:build_strict": [
+      "Conflict"
+    ]
+  },
+  "absent": [
+    "app.views:build_external",
+    "app.views:build_no_init"
+  ]
+}

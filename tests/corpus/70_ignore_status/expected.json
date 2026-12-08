@@ -1,0 +1,21 @@
+{
+  "description": "Config ignore patterns 404 and 5xx drop errors with exactly that status or in that class, class and inline alike, from every function (4.8).",
+  "functions": {
+    "app.views:conflict": [
+      "Conflict"
+    ],
+    "app.views:unauthorized": [
+      "401:Login required"
+    ],
+    "app.views:mixed": [
+      "Conflict",
+      "401:Login required"
+    ]
+  },
+  "absent": [
+    "app.views:bad_gateway",
+    "app.views:inline_404",
+    "app.views:not_found",
+    "app.views:unavailable"
+  ]
+}

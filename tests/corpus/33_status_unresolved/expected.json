@@ -1,0 +1,36 @@
+{
+  "description": "Error classes and inline errors whose status is not a compile-time constant are left out; a self.X lookup that finds an unresolvable binding does not continue to an ancestor's binding; a constant status passed by the initializer wins over an unresolvable class attribute, but an initializer that does not pass the status leaves it to the (unresolvable) attribute (4.4, 4.5).",
+  "errors": {
+    "FixesUnresolved": {
+      "status": 400,
+      "detail": "Fixed"
+    },
+    "BoundButUnresolved": {
+      "status": 404,
+      "detail": "From init"
+    }
+  },
+  "functions": {
+    "app.views:raise_fixes_unresolved": [
+      "FixesUnresolved"
+    ],
+    "app.views:mixed": [
+      "FixesUnresolved"
+    ],
+    "app.views:raise_bound_but_unresolved": [
+      "BoundButUnresolved"
+    ]
+  },
+  "absent": [
+    "app.views:inline_dynamic",
+    "app.views:inline_from_call",
+    "app.views:raise_from_call",
+    "app.views:raise_from_enum_value",
+    "app.views:raise_from_external_setting",
+    "app.views:raise_inherits_unresolved",
+    "app.views:raise_init_passes_only_detail",
+    "app.views:raise_no_status_anywhere",
+    "app.views:raise_non_standard_name",
+    "app.views:raise_web_socket_code"
+  ]
+}

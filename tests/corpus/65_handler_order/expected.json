@@ -1,0 +1,53 @@
+{
+  "description": "Handlers decide in order: for each error the first handler whose caught types include it decides; a re-raising handler lets the error through whatever later handlers catch, a swallowing one masks it whatever later handlers do; a handler including no error (ValueError) decides nothing; a tuple includes what any member includes, unrelated members ignored; an enclosing try still sees what an inner one lets through (4.7).",
+  "functions": {
+    "app.calls:fails_all": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:reraise_then_swallow": [
+      "NotFound",
+      "ListingNotFound"
+    ],
+    "app.views:three_handlers": [
+      "NotFound"
+    ],
+    "app.views:three_handlers_specific_last": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:subclass_reraised_parent_swallowed": [
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:unrelated_reraising_handler_first": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:tuple_mixed_with_unrelated": [
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:tuple_of_unrelated": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict",
+      "404:inline"
+    ],
+    "app.views:tuple_reraise_then_swallow": [
+      "NotFound",
+      "ListingNotFound",
+      "Conflict"
+    ],
+    "app.views:nested_reraise_reaches_outer": [
+      "NotFound"
+    ]
+  },
+  "absent": [
+    "app.views:swallow_then_reraise",
+    "app.views:tuple_with_base_class"
+  ]
+}

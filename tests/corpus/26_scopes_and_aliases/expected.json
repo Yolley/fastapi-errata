@@ -1,0 +1,20 @@
+{
+  "description": "Locals and parameters shadow module bindings, enclosing-function bindings are visible to nested functions, and a module-level alias assignment of a class resolves to the class (4.3).",
+  "functions": {
+    "app.scopes:check": [
+      "Conflict"
+    ],
+    "app.scopes:uses_alias": [
+      "NotFound"
+    ],
+    "app.scopes:outer": [
+      "Gone"
+    ],
+    "app.scopes:outer.<locals>.inner": [
+      "Gone"
+    ]
+  },
+  "absent": [
+    "app.scopes:run_validator"
+  ]
+}

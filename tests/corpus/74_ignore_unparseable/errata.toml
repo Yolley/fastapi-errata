@@ -1,0 +1,1 @@
+ignore = ["Not Found", "4xx+", "", "app.errors:", "404"]
