@@ -1,0 +1,8 @@
+# Versions allowed into a lockfile before the 14-day cooldown has passed. Security fixes only: name the advisory.
+# scripts/dep_age.py reports an entry as deletable once its version is old enough.
+
+[[exception]]
+ecosystem = "crates"
+name = "serde_json"
+version = "1.0.157"
+reason = "fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659"

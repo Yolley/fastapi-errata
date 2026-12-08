@@ -8,6 +8,10 @@ younger than ``--min-days``.
 Exit status: 0 when every version is old enough, 1 when some are too young, 2 when a lockfile could not be read or
 a lookup failed (so a network problem never lets the gate pass silently).
 
+A security fix cannot wait out the cooldown. ``dep_age_exceptions.toml`` next to this script (``--exceptions``)
+lists the exact versions allowed early, each with the advisory that justifies it. An exception stops mattering once
+its version is old enough, and the audit then says it can be deleted.
+
 Publish times come from the crates.io API (``version.created_at``) and the PyPI JSON API (earliest
 ``upload_time_iso_8601`` among the release files). They are cached in a per-user directory
 (``$XDG_CACHE_HOME/errata-dep-age``, else ``~/.cache/errata-dep-age``; ``--cache-dir`` overrides it), so reruns are
@@ -239,6 +243,19 @@ def table(rows: list[tuple[str, ...]], header: tuple[str, ...]) -> str:
     return "\n".join(line.rstrip() for line in lines)
 
 
+def read_exceptions(path: Path) -> dict[Package, str]:
+    """Versions allowed before the cooldown has passed, with the reason given for each."""
+    with path.open("rb") as handle:
+        entries = tomllib.load(handle).get("exception", [])
+    exceptions: dict[Package, str] = {}
+    for entry in entries:
+        reason = str(entry["reason"]).strip()
+        if not reason:
+            raise KeyError("an exception needs a non-empty `reason`")
+        exceptions[Package(str(entry["ecosystem"]), str(entry["name"]), str(entry["version"]))] = reason
+    return exceptions
+
+
 def label(pkg: Package) -> str:
     return f"{pkg.name} ({'crate' if pkg.ecosystem == 'crates' else 'pypi'})"
 
@@ -275,6 +292,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="per-user cache directory, mode 0700 (default: $XDG_CACHE_HOME/errata-dep-age or ~/.cache/errata-dep-age)",
     )
     parser.add_argument("--youngest", type=int, default=0, metavar="N", help="also list the N youngest versions")
+    parser.add_argument(
+        "--exceptions",
+        type=Path,
+        default=None,
+        help="versions allowed early; must exist when given (default: dep_age_exceptions.toml next to this script)",
+    )
     return parser.parse_args(argv)
 
 
@@ -287,12 +310,16 @@ def main(argv: list[str] | None = None) -> int:
     uv_lock: Path | None = args.uv_lock
     if uv_lock is None and Path("uv.lock").exists():
         uv_lock = Path("uv.lock")
+    exceptions_file: Path | None = args.exceptions
+    if exceptions_file is None and Path(__file__).with_name("dep_age_exceptions.toml").exists():
+        exceptions_file = Path(__file__).with_name("dep_age_exceptions.toml")
     try:
         packages += read_cargo_lock(args.cargo_lock)
         if uv_lock is not None:
             packages += read_uv_lock(uv_lock)
-    except (OSError, tomllib.TOMLDecodeError, KeyError) as exc:
-        print(f"dep_age: cannot read lockfile: {exc}", file=sys.stderr)
+        exceptions = read_exceptions(exceptions_file) if exceptions_file is not None else {}
+    except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError) as exc:
+        print(f"dep_age: cannot read lockfile or exceptions: {exc}", file=sys.stderr)
         return 2
     packages = sorted(set(packages), key=lambda p: (p.ecosystem, p.name, p.version))
 
@@ -308,7 +335,10 @@ def main(argv: list[str] | None = None) -> int:
 
     failed = [r for r in results if r.published is None]
     dated = [(r, (now - r.published).total_seconds() / 86400) for r in results if r.published is not None]
-    young = sorted(((r, age) for r, age in dated if age < args.min_days), key=lambda item: item[1])
+    too_young = sorted(((r, age) for r, age in dated if age < args.min_days), key=lambda item: item[1])
+    young = [(r, age) for r, age in too_young if r.package not in exceptions]
+    excepted = [(r, age) for r, age in too_young if r.package in exceptions]
+    stale = sorted(set(exceptions) - {r.package for r, _ in excepted}, key=lambda p: (p.ecosystem, p.name, p.version))
     header = ("name", "version", "published (UTC)", "age (days)")
 
     def row(r: Result, age: float) -> tuple[str, ...]:
@@ -318,6 +348,12 @@ def main(argv: list[str] | None = None) -> int:
     if young:
         print(f"Versions younger than {args.min_days} days:\n")
         print(table([row(r, age) for r, age in young], header))
+        print()
+    for r, age in excepted:
+        print(f"allowed early: {label(r.package)} {r.package.version}, {age:.1f} days old: {exceptions[r.package]}")
+    for package in stale:
+        print(f"exception no longer needed, delete it: {label(package)} {package.version}")
+    if excepted or stale:
         print()
     if args.youngest > 0 and dated:
         print(f"Youngest {min(args.youngest, len(dated))} versions:\n")
@@ -330,7 +366,8 @@ def main(argv: list[str] | None = None) -> int:
     crates = sum(p.ecosystem == "crates" for p in packages)
     print(
         f"dep_age: {len(packages)} versions checked ({crates} crates, {len(packages) - crates} PyPI) as of "
-        f"{now:%Y-%m-%d}: {len(young)} younger than {args.min_days} days, {len(failed)} lookups failed"
+        f"{now:%Y-%m-%d}: {len(young)} younger than {args.min_days} days, {len(excepted)} allowed early, "
+        f"{len(failed)} lookups failed"
     )
     if failed:
         return 2
