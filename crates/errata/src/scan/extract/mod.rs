@@ -4,15 +4,17 @@
 //! while serving a request); function bodies contribute raise sites, call sites, guard frames and local bindings.
 //! Every recursion is depth-limited, so even an AST the guard let through cannot exhaust the stack here.
 
-use ruff_python_ast::visitor::{Visitor, walk_expr};
+mod body;
+mod lower;
+
 use ruff_python_ast::{self as ast, ExceptHandler, Expr, Stmt};
 use ruff_text_size::{Ranged, TextSize};
 use smallvec::SmallVec;
 
 use crate::resolve::intern::Sym;
 use crate::scan::facts::{
-    Arg, Bind, CallRec, CallSite, ClassFacts, Decorator, FLAG_CLASSMETHOD, FLAG_PROPERTY, FLAG_STATIC, FileFacts,
-    FuncFacts, GuardFrame, GuardKind, LocalId, NONE, Node, NodeId, Param, ParamKind, RaiseSite,
+    Bind, ClassFacts, Decorator, FLAG_CLASSMETHOD, FLAG_PROPERTY, FLAG_STATIC, FileFacts, FuncFacts, LocalId, NONE,
+    Node, NodeId, Param, ParamKind,
 };
 
 /// Statement nesting followed (the guard already limits indentation to 100 levels).
@@ -125,9 +127,6 @@ impl Extractor<'_> {
             function.locals.push((name, bind));
         }
     }
-
-    // ---------------------------------------------------------------------------------------------------------
-    // Declarations: module and class bodies.
 
     /// `parent_func` is the function lexically enclosing a class body (closures), `prefix` the qualname prefix.
     fn declarations(&mut self, body: &[Stmt], owner: Owner, parent_func: LocalId, prefix: &str, depth: u32) {
@@ -332,9 +331,6 @@ impl Extractor<'_> {
         (!path.is_empty()).then_some(path)
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-    // Definitions.
-
     fn qualname(&mut self, prefix: &str, name: &str) -> Sym {
         self.scratch.clear();
         self.scratch.push_str(prefix);
@@ -496,390 +492,6 @@ impl Extractor<'_> {
         }
         params
     }
-
-    // ---------------------------------------------------------------------------------------------------------
-    // Function bodies.
-
-    #[allow(clippy::too_many_lines)] // One arm per statement kind; splitting it would only scatter the dispatch.
-    fn body(&mut self, body: &[Stmt], state: &mut BodyState<'_>, guard: u32, depth: u32) {
-        if depth > MAX_STMT_DEPTH {
-            return;
-        }
-        let function = state.function;
-        for stmt in body {
-            match stmt {
-                Stmt::FunctionDef(def) => {
-                    let prefix = state.prefix.clone();
-                    let id = self.function(def, NONE, function, &prefix, depth);
-                    let name = self.intern(def.name.as_str());
-                    self.local(function, name, Bind::Func(id));
-                }
-                Stmt::ClassDef(class) => {
-                    let prefix = state.prefix.clone();
-                    let id = self.class(class, function, &prefix, depth);
-                    let name = self.intern(class.name.as_str());
-                    self.local(function, name, Bind::Class(id));
-                }
-                Stmt::Return(stmt) => {
-                    if let Some(value) = &stmt.value {
-                        self.visit(value, function, guard);
-                    }
-                }
-                Stmt::Delete(stmt) => {
-                    for target in &stmt.targets {
-                        self.visit(target, function, guard);
-                    }
-                }
-                Stmt::Assign(assign) => {
-                    let value = self.lower(&assign.value, LOWER_BUDGET, false);
-                    for target in &assign.targets {
-                        self.bind_target(target, value, &mut |extractor, name, bind| {
-                            extractor.local(function, name, bind);
-                        });
-                        self.self_attribute(state, target, value, false);
-                        self.visit_target(target, function, guard);
-                    }
-                    self.visit(&assign.value, function, guard);
-                }
-                Stmt::AugAssign(assign) => {
-                    self.visit_target(&assign.target, function, guard);
-                    self.visit(&assign.value, function, guard);
-                }
-                Stmt::AnnAssign(assign) => {
-                    let annotation = self.lower(&assign.annotation, LOWER_BUDGET, true);
-                    if let Expr::Name(name) = &*assign.target {
-                        let name = self.intern(name.id.as_str());
-                        self.local(function, name, Bind::Annot(annotation));
-                    }
-                    self.self_attribute(state, &assign.target, annotation, true);
-                    if let Some(value) = &assign.value {
-                        let lowered = self.lower(value, LOWER_BUDGET, false);
-                        if let Expr::Name(name) = &*assign.target {
-                            let name = self.intern(name.id.as_str());
-                            self.local(function, name, Bind::Value(lowered));
-                        }
-                        self.self_attribute(state, &assign.target, lowered, false);
-                        self.visit(value, function, guard);
-                    }
-                }
-                Stmt::TypeAlias(_) | Stmt::Pass(_) | Stmt::Break(_) | Stmt::Continue(_) | Stmt::IpyEscapeCommand(_) => {
-                }
-                Stmt::For(stmt) => {
-                    self.bind_unknown(&stmt.target, &mut |extractor, name, bind| extractor.local(function, name, bind));
-                    self.visit(&stmt.iter, function, guard);
-                    self.body(&stmt.body, state, guard, depth + 1);
-                    self.body(&stmt.orelse, state, guard, depth + 1);
-                }
-                Stmt::While(stmt) => {
-                    self.visit(&stmt.test, function, guard);
-                    self.body(&stmt.body, state, guard, depth + 1);
-                    self.body(&stmt.orelse, state, guard, depth + 1);
-                }
-                Stmt::If(stmt) => {
-                    self.visit(&stmt.test, function, guard);
-                    self.body(&stmt.body, state, guard, depth + 1);
-                    for clause in &stmt.elif_else_clauses {
-                        if let Some(test) = &clause.test {
-                            self.visit(test, function, guard);
-                        }
-                        self.body(&clause.body, state, guard, depth + 1);
-                    }
-                }
-                Stmt::With(stmt) => {
-                    let mut inner = guard;
-                    for item in &stmt.items {
-                        self.visit(&item.context_expr, function, guard);
-                        self.context_manager_calls(&item.context_expr, stmt.is_async, function, guard);
-                        if let Some(target) = &item.optional_vars {
-                            let value = self.lower(&item.context_expr, LOWER_BUDGET, false);
-                            self.bind_target(target, value, &mut |extractor, name, bind| {
-                                extractor.local(function, name, bind);
-                            });
-                        }
-                        if let Expr::Call(call) = &item.context_expr
-                            && self.is_suppress_callee(&call.func)
-                        {
-                            let call = self.lower_call(call, LOWER_BUDGET);
-                            inner = self.push_guard(function, inner, GuardKind::Suppress(call));
-                        }
-                    }
-                    self.body(&stmt.body, state, inner, depth + 1);
-                }
-                Stmt::Match(stmt) => {
-                    self.visit(&stmt.subject, function, guard);
-                    for case in &stmt.cases {
-                        if let Some(test) = &case.guard {
-                            self.visit(test, function, guard);
-                        }
-                        self.body(&case.body, state, guard, depth + 1);
-                    }
-                }
-                Stmt::Raise(stmt) => {
-                    let line = self.line(stmt.range.start());
-                    let (expr, reraise) = match &stmt.exc {
-                        None => (NONE, true),
-                        Some(exc) => {
-                            let reraise = matches!(&**exc, Expr::Name(name)
-                                if state.handler_names.iter().any(|handler| handler == name.id.as_str()));
-                            (self.lower(exc, LOWER_BUDGET, false), reraise)
-                        }
-                    };
-                    if let Some(facts) = self.facts.functions.get_mut(function as usize) {
-                        facts.raises.push(RaiseSite { expr, line, guard, reraise });
-                    }
-                    if let Some(exc) = &stmt.exc {
-                        self.visit(exc, function, guard);
-                    }
-                    if let Some(cause) = &stmt.cause {
-                        self.visit(cause, function, guard);
-                    }
-                }
-                Stmt::Try(stmt) => self.try_statement(stmt, state, guard, depth),
-                Stmt::Assert(stmt) => {
-                    self.visit(&stmt.test, function, guard);
-                    if let Some(message) = &stmt.msg {
-                        self.visit(message, function, guard);
-                    }
-                }
-                Stmt::Import(import) => {
-                    for (name, bind) in self.import(import) {
-                        self.local(function, name, bind);
-                    }
-                }
-                Stmt::ImportFrom(import) => {
-                    for (name, bind) in self.import_from(import, false) {
-                        self.local(function, name, bind);
-                    }
-                }
-                Stmt::Global(ast::StmtGlobal { names, .. }) | Stmt::Nonlocal(ast::StmtNonlocal { names, .. }) => {
-                    for name in names {
-                        let name = self.intern(name.as_str());
-                        if let Some(facts) = self.facts.functions.get_mut(function as usize) {
-                            facts.globals.push(name);
-                        }
-                    }
-                }
-                Stmt::Expr(stmt) => self.visit(&stmt.value, function, guard),
-            }
-        }
-    }
-
-    /// `with x:` calls `x.__enter__()` and `x.__exit__()` (`__aenter__` / `__aexit__` for `async with`): implied
-    /// call sites on the line of the context expression, guarded like the `with` statement itself (spec 4.6).
-    fn context_manager_calls(&mut self, context: &Expr, is_async: bool, function: LocalId, guard: u32) {
-        let receiver = self.lower(context, LOWER_BUDGET, false);
-        let line = self.line(context.start());
-        let methods: [&str; 2] = if is_async { ["__aenter__", "__aexit__"] } else { ["__enter__", "__exit__"] };
-        for method in methods {
-            let method = self.intern(method);
-            let callee = self.push(Node::Attr(receiver, method));
-            let args_start = self.facts.args.len() as u32;
-            self.facts.calls.push(CallRec { callee, args_start, args_len: 0, line });
-            let call = self.facts.calls.len() as LocalId - 1;
-            if let Some(facts) = self.facts.functions.get_mut(function as usize) {
-                facts.calls.push(CallSite { call, guard, implied: true });
-            }
-        }
-    }
-
-    fn try_statement(&mut self, stmt: &ast::StmtTry, state: &mut BodyState<'_>, guard: u32, depth: u32) {
-        let function = state.function;
-        // Every handler in order with whether it swallows: the first handler that catches an error decides it
-        // (spec 4.7). `except*` handlers are treated alike.
-        let mut handlers: Vec<(NodeId, bool)> = Vec::with_capacity(stmt.handlers.len());
-        for ExceptHandler::ExceptHandler(handler) in &stmt.handlers {
-            let name = handler.name.as_ref().map(ast::Identifier::as_str);
-            let swallows = !reraises(&handler.body, name, 0);
-            let caught = match &handler.type_ {
-                Some(kind) => self.lower(kind, LOWER_BUDGET, false),
-                None => NONE,
-            };
-            handlers.push((caught, swallows));
-        }
-        let any_swallows = handlers.iter().any(|&(_, swallows)| swallows);
-        let inner = if any_swallows { self.push_guard(function, guard, GuardKind::Try(handlers)) } else { guard };
-        self.body(&stmt.body, state, inner, depth + 1);
-        for ExceptHandler::ExceptHandler(handler) in &stmt.handlers {
-            if let Some(name) = &handler.name {
-                let sym = self.intern(name.as_str());
-                self.local(function, sym, Bind::Unknown);
-                state.handler_names.push(name.as_str().to_owned());
-            }
-            self.body(&handler.body, state, guard, depth + 1);
-            if handler.name.is_some() {
-                state.handler_names.pop();
-            }
-        }
-        self.body(&stmt.orelse, state, guard, depth + 1);
-        self.body(&stmt.finalbody, state, guard, depth + 1);
-    }
-
-    /// A `with` callee that may be `contextlib.suppress` (confirmed by resolution at link time).
-    fn is_suppress_callee(&self, expr: &Expr) -> bool {
-        match expr {
-            Expr::Name(name) => self.suppress_names.iter().any(|alias| alias == name.id.as_str()),
-            Expr::Attribute(attribute) => attribute.attr.as_str() == "suppress",
-            _ => false,
-        }
-    }
-
-    fn push_guard(&mut self, function: LocalId, parent: u32, kind: GuardKind) -> u32 {
-        match self.facts.functions.get_mut(function as usize) {
-            Some(facts) => {
-                facts.guards.push(GuardFrame { parent, kind });
-                facts.guards.len() as u32
-            }
-            None => parent,
-        }
-    }
-
-    /// `self.attr = value` / `self.attr: T` inside `__init__`.
-    fn self_attribute(&mut self, state: &BodyState<'_>, target: &Expr, node: NodeId, is_annotation: bool) {
-        let Some(self_name) = state.self_name else { return };
-        if let Expr::Attribute(attribute) = target
-            && let Expr::Name(name) = &*attribute.value
-            && name.id.as_str() == self_name
-        {
-            let attr = self.intern(attribute.attr.as_str());
-            if let Some(facts) = self.facts.functions.get_mut(state.function as usize) {
-                facts.self_attrs.push((attr, node, is_annotation));
-            }
-        }
-    }
-
-    /// Calls inside an assignment target (`a[f()] = …`).
-    fn visit_target(&mut self, target: &Expr, function: LocalId, guard: u32) {
-        if !matches!(target, Expr::Name(_)) {
-            self.visit(target, function, guard);
-        }
-    }
-
-    fn visit(&mut self, expr: &Expr, function: LocalId, guard: u32) {
-        let mut visitor = CallVisitor { extractor: self, function, guard, depth: 0 };
-        visitor.visit_expr(expr);
-    }
-
-    // ---------------------------------------------------------------------------------------------------------
-    // Lowering.
-
-    fn push(&mut self, node: Node) -> NodeId {
-        self.facts.nodes.push(node);
-        self.facts.nodes.len() as NodeId - 1
-    }
-
-    fn push_list(&mut self, items: &[NodeId]) -> (u32, u32) {
-        let start = self.facts.lists.len() as u32;
-        self.facts.lists.extend_from_slice(items);
-        (start, items.len() as u32)
-    }
-
-    /// Lower an expression. `annotation` parses string literals as type expressions.
-    fn lower(&mut self, expr: &Expr, budget: u32, annotation: bool) -> NodeId {
-        if budget == 0 {
-            self.truncations += 1;
-            return self.push(Node::Other);
-        }
-        let next = budget - 1;
-        let node = match expr {
-            Expr::Name(name) => Node::Name(self.intern(name.id.as_str())),
-            Expr::Attribute(attribute) => {
-                let value = self.lower(&attribute.value, next, annotation);
-                Node::Attr(value, self.intern(attribute.attr.as_str()))
-            }
-            Expr::Call(call) => Node::Call(self.lower_call(call, next)),
-            Expr::StringLiteral(literal) => {
-                if annotation {
-                    return self.lower_string_annotation(literal.value.to_str(), next);
-                }
-                let text = literal.value.to_str();
-                if text.len() > MAX_CONSTANT_STRING { Node::Other } else { Node::Str(self.intern(text)) }
-            }
-            Expr::NumberLiteral(number) => match &number.value {
-                ast::Number::Int(int) => int.as_i32().map_or(Node::Other, Node::Int),
-                _ => Node::Other,
-            },
-            Expr::If(branch) => {
-                let body = self.lower(&branch.body, next, annotation);
-                let orelse = self.lower(&branch.orelse, next, annotation);
-                let (start, len) = self.push_list(&[body, orelse]);
-                Node::Alt(start, len)
-            }
-            Expr::BoolOp(operation) => {
-                let items: SmallVec<[NodeId; 4]> =
-                    operation.values.iter().take(32).map(|value| self.lower(value, next, annotation)).collect();
-                let (start, len) = self.push_list(&items);
-                Node::Alt(start, len)
-            }
-            Expr::Await(value) => Node::Await(self.lower(&value.value, next, annotation)),
-            Expr::Subscript(subscript) => {
-                let value = self.lower(&subscript.value, next, annotation);
-                let slice = self.lower(&subscript.slice, next, annotation);
-                Node::Subscript(value, slice)
-            }
-            Expr::Tuple(ast::ExprTuple { elts, .. }) | Expr::List(ast::ExprList { elts, .. }) => {
-                let items: SmallVec<[NodeId; 4]> =
-                    elts.iter().take(32).map(|value| self.lower(value, next, annotation)).collect();
-                let (start, len) = self.push_list(&items);
-                Node::Tuple(start, len)
-            }
-            Expr::BinOp(operation) if operation.op == ast::Operator::BitOr => {
-                let left = self.lower(&operation.left, next, annotation);
-                let right = self.lower(&operation.right, next, annotation);
-                Node::BitOr(left, right)
-            }
-            Expr::NoneLiteral(_) => Node::NoneLit,
-            Expr::Named(named) => return self.lower(&named.value, next, annotation),
-            _ => Node::Other,
-        };
-        self.push(node)
-    }
-
-    fn lower_string_annotation(&mut self, text: &str, budget: u32) -> NodeId {
-        if text.len() > MAX_STRING_ANNOTATION || text.bytes().filter(|byte| matches!(byte, b'(' | b'[')).count() > 32 {
-            return self.push(Node::Other);
-        }
-        match ruff_python_parser::parse_expression(text) {
-            Ok(parsed) => self.lower(parsed.expr(), budget, true),
-            Err(_) => self.push(Node::Other),
-        }
-    }
-
-    fn lower_call(&mut self, call: &ast::ExprCall, budget: u32) -> LocalId {
-        let key = std::ptr::from_ref(call) as usize;
-        if let Some(&id) = self.lowered_calls.get(&key) {
-            return id;
-        }
-        let truncations = self.truncations;
-        let id = self.lower_call_uncached(call, budget);
-        if self.truncations == truncations {
-            self.lowered_calls.insert(key, id);
-        }
-        id
-    }
-
-    fn lower_call_uncached(&mut self, call: &ast::ExprCall, budget: u32) -> LocalId {
-        let callee = self.lower(&call.func, budget, false);
-        let argument_budget = budget.min(ARG_BUDGET);
-        let mut args: SmallVec<[Arg; 4]> = SmallVec::new();
-        for arg in &call.arguments.args {
-            if matches!(arg, Expr::Starred(_)) {
-                continue;
-            }
-            let value = self.lower(arg, argument_budget, false);
-            args.push(Arg { keyword: Sym::NONE, value });
-        }
-        for keyword in &call.arguments.keywords {
-            let Some(name) = &keyword.arg else { continue };
-            let name = self.intern(name.as_str());
-            let value = self.lower(&keyword.value, argument_budget, false);
-            args.push(Arg { keyword: name, value });
-        }
-        let args_start = self.facts.args.len() as u32;
-        self.facts.args.extend_from_slice(&args);
-        let line = self.line(call.start());
-        self.facts.calls.push(CallRec { callee, args_start, args_len: args.len() as u32, line });
-        self.facts.calls.len() as LocalId - 1
-    }
 }
 
 struct BodyState<'s> {
@@ -890,43 +502,6 @@ struct BodyState<'s> {
     handler_names: Vec<String>,
     /// Qualname prefix of nested definitions: `f.<locals>.`.
     prefix: String,
-}
-
-/// Collects call sites (and walrus bindings) of one expression into the current function.
-struct CallVisitor<'e, 'a> {
-    extractor: &'e mut Extractor<'a>,
-    function: LocalId,
-    guard: u32,
-    depth: u32,
-}
-
-impl<'v> Visitor<'v> for CallVisitor<'_, '_> {
-    fn visit_expr(&mut self, expr: &'v Expr) {
-        if self.depth >= MAX_EXPR_DEPTH {
-            return;
-        }
-        match expr {
-            Expr::Call(call) => {
-                let call = self.extractor.lower_call(call, LOWER_BUDGET);
-                if let Some(facts) = self.extractor.facts.functions.get_mut(self.function as usize) {
-                    facts.calls.push(CallSite { call, guard: self.guard, implied: false });
-                }
-            }
-            Expr::Named(named) => {
-                if let Expr::Name(name) = &*named.target {
-                    let value = self.extractor.lower(&named.value, LOWER_BUDGET, false);
-                    let name = self.extractor.intern(name.id.as_str());
-                    self.extractor.local(self.function, name, Bind::Value(value));
-                }
-            }
-            _ => {}
-        }
-        self.depth += 1;
-        walk_expr(self, expr);
-        self.depth -= 1;
-    }
-
-    fn visit_annotation(&mut self, _expr: &'v Expr) {}
 }
 
 /// A module- or class-level value that can only be a type alias, lowered as an annotation (string forward
@@ -947,39 +522,6 @@ fn decorator_flags(expr: &Expr) -> u8 {
         "property" | "cached_property" => FLAG_PROPERTY,
         _ => 0,
     }
-}
-
-/// Does a handler body re-raise: a bare `raise`, or `raise name` of its own bound name, anywhere in the body
-/// except inside nested function and class bodies?
-fn reraises(body: &[Stmt], name: Option<&str>, depth: u32) -> bool {
-    if depth > MAX_STMT_DEPTH {
-        // Too deep to tell: assume it re-raises, which masks nothing (the conservative answer).
-        return true;
-    }
-    body.iter().any(|stmt| match stmt {
-        Stmt::Raise(raise) => match &raise.exc {
-            None => true,
-            Some(exc) => matches!((&**exc, name), (Expr::Name(raised), Some(name)) if raised.id.as_str() == name),
-        },
-        Stmt::If(stmt) => {
-            reraises(&stmt.body, name, depth + 1)
-                || stmt.elif_else_clauses.iter().any(|clause| reraises(&clause.body, name, depth + 1))
-        }
-        Stmt::For(stmt) => reraises(&stmt.body, name, depth + 1) || reraises(&stmt.orelse, name, depth + 1),
-        Stmt::While(stmt) => reraises(&stmt.body, name, depth + 1) || reraises(&stmt.orelse, name, depth + 1),
-        Stmt::With(stmt) => reraises(&stmt.body, name, depth + 1),
-        Stmt::Try(stmt) => {
-            reraises(&stmt.body, name, depth + 1)
-                || stmt
-                    .handlers
-                    .iter()
-                    .any(|ExceptHandler::ExceptHandler(handler)| reraises(&handler.body, name, depth + 1))
-                || reraises(&stmt.orelse, name, depth + 1)
-                || reraises(&stmt.finalbody, name, depth + 1)
-        }
-        Stmt::Match(stmt) => stmt.cases.iter().any(|case| reraises(&case.body, name, depth + 1)),
-        _ => false,
-    })
 }
 
 #[cfg(test)]

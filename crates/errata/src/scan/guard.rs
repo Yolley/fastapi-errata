@@ -12,10 +12,10 @@
 //! | block level (`Indent`) | 1.2 KiB | [`MAX_INDENT_LEVELS`] |
 //! | left-deep chain link (`a + b + …`, `a.b.c…`, `f()()…`, `a[0][0]…`), dropped recursively | 64 B | [`MAX_CHAIN`] per logical line |
 //!
-//! Worst case of all four at once: 200 × 1.8 KiB + 4 000 × 1.6 KiB + (100 + 1 000) × 1.2 KiB + 100 000 × 64 B
-//! ≈ 14 MiB, under a quarter of the 64 MiB worker stack (`pipeline::WORKER_STACK_BYTES`); about 28 MiB in a debug
-//! build. Comparisons, `and`/`or`, implicit string concatenation, `elif` chains, decorators and compound statements
-//! written on one line are flat in this parser and are not counted.
+//! Worst case of all four at once: 200 × 1.8 KiB + 4 000 × 1.6 KiB + (100 + 1 000) × 1.2 KiB + 100 000 × 64 B ≈ 14 MiB,
+//! under a quarter of the 64 MiB worker stack (`pipeline::parse::WORKER_STACK_BYTES`); about 28 MiB in a debug build.
+//! Comparisons, `and`/`or`, implicit string concatenation, `elif` chains, decorators and compound statements written on
+//! one line are flat in this parser and are not counted.
 //!
 //! The parser's token stream differs from a standalone lexer's only where the parser asks the lexer to *re-lex*
 //! while recovering from a syntax error. The guard accounts for each of those, and rejects a file it cannot
