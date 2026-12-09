@@ -4,17 +4,26 @@ This is the specification. Code and tests follow it; when they disagree, one of 
 
 ## 1. Design
 
+errata answers one question per route: which HTTP errors can it raise? The work is split in two, because each half
+needs information the other does not have.
+
 ```mermaid
 flowchart LR
-    src[*.py] --> scan[scan: parse, link, propagate] --> map[(function → errors)]
-    map --> join[join with the app's routes and dependency trees] --> patch[patch app.openapi()]
+    src["Python sources"] --> scan["Rust scanner<br/>parse, resolve, propagate"]
+    scan --> map[("error map<br/>function → errors")]
+    app["live FastAPI app<br/>routes, dependency trees"] --> join["Python layer<br/>join map with routes"]
+    map --> join
+    join --> doc["OpenAPI document<br/>with error responses"]
 ```
 
-- **Static part (Rust).** Who raises what and who calls whom. Output: `"<module>:<qualname>"` → errors.
-- **Runtime part (Python).** Which routes exist and what their dependency trees are is only known to the live app.
-  The join starts from the generated OpenAPI document, so a route that is not in it is never documented.
+| Part | Knows | Produces |
+|---|---|---|
+| Static (Rust) | who raises what, who calls whom | `"<module>:<qualname>"` → errors |
+| Runtime (Python) | which routes exist and their dependency trees; only the live app knows this | the patched `app.openapi()` |
 
-| Mode | Scan runs | Use |
+The join starts from the generated OpenAPI document, so a route that is not in it is never documented.
+
+| Mode | When the scan runs | Use |
 |---|---|---|
 | Pre-generated | `errata generate` at build time writes `errata.json` | production |
 | Runtime | first `app.openapi()` call, in a child interpreter | development, fallback |
@@ -23,13 +32,15 @@ flowchart LR
 
 Documentation never blocks a build or a launch.
 
-- `scan` returns a report, never an error, and never panics: every file and the whole scan run under `catch_unwind`.
-- Parsing runs only on errata's own threads, after a size and nesting guard built on the parser's own lexer.
-- `timeout-ms` and hard limits (section 5) bound every stage.
-- The CLI and runtime scans run the scanner in a supervised child process: a crash or hang there costs the
-  documentation only. The child gets a minimal environment; that is hygiene, not a sandbox.
-- The CLI exits `0` (`--strict`: `2`). The Python layer logs one warning and leaves the schema untouched.
-- No `unsafe` in the analysis; no `unwrap`/`expect`/`panic!` outside tests.
+- **No errors, no panics.** `scan` returns a report, never an error. Every file, and the whole scan, runs under
+  `catch_unwind`. No `unsafe` in the analysis; no `unwrap`/`expect`/`panic!` outside tests.
+- **Guarded parsing.** Parsing runs only on errata's own threads, after a size and nesting guard built on the
+  parser's own lexer.
+- **Bounded.** `timeout-ms` and the hard limits (section 5) bound every stage.
+- **Process isolation.** The CLI and runtime scans run the scanner in a supervised child process, so a crash or hang
+  costs only the documentation. The child gets a minimal environment; that is hygiene, not a sandbox.
+- **Exit status.** The CLI exits `0` (`2` with `--strict`). The Python layer logs one warning and leaves the schema
+  untouched.
 
 ## 2. Layout
 
@@ -61,74 +72,130 @@ The contract is `crates/errata/src/model.rs`.
 }
 ```
 
-- Deterministic: `errors` sorted by `(status, module, name, detail)`, `functions` by key.
-- A key is `module:__qualname__` as Python reports it. Only non-empty sets are listed.
-- `name: null` is an inline `raise HTTPException(...)`; two are equal when status and detail are.
-- `detail: null` is a non-constant detail. `detail_hint`, when present, is the class-level message it starts from.
+`functions` maps each function to indexes into `errors`.
+
+| Field | Meaning |
+|---|---|
+| `module`, `name` | the error class; both `null` for an inline `raise HTTPException(...)` |
+| `detail` | the constant detail; `null` when it is not constant |
+| `detail_hint` | only present when `detail` is `null`: the class-level message the detail starts from |
+| `code` | explicit or derived code (4.4), else `null` |
+| `bases` | scanned ancestors, nearest first; empty for an inline error |
+
+- **Deterministic.** `errors` sorted by `(status, module, name, detail)`, `functions` by key.
+- **Keys** are `module:__qualname__` as Python reports it. Only non-empty sets are listed.
+- **Inline errors** are equal when status and detail are.
 
 ## 4. Analysis rules
 
+Each subsection is one step. A small example runs through them:
+
+```python
+from fastapi import HTTPException
+
+class NotFound(HTTPException):          # 4.4: an error class, status 404
+    def __init__(self):
+        super().__init__(404, "Not found")
+
+def load(key):                          # 4.5: raises NotFound directly
+    raise NotFound()
+
+def get_order(key):                     # 4.6: calls load, so inherits NotFound
+    try:
+        return load(key)
+    except KeyError:                    # 4.7: does not include NotFound, masks nothing
+        return None
+```
+
+Result (4.9): `errors(load) = errors(get_order) = {NotFound}`.
+
 ### 4.1 Files
 
-- Every `*.py` under `include` (relative to `src`) minus `exclude`; symlinks are not followed. An `exclude` entry
-  with a `/` is a path prefix, one without is a name at any depth.
+- Scanned: every `*.py` under `include` (relative to `src`), minus `exclude`. Symlinks are not followed.
+- An `exclude` entry with a `/` is a path prefix; one without is a name at any depth.
 - Module name: path relative to `src`, dots for slashes; `pkg/__init__.py` is `pkg`.
 - Skipped with a diagnostic: files over `max-file-size`, files the nesting guard rejects, and files with a syntax
-  error inside an f-string or t-string field. Other syntax errors: what the parser recovered is analysed.
+  error inside an f-string or t-string field.
+- Any other syntax error: whatever the parser recovered is analysed.
 
 ### 4.2 Definitions
 
-- Every `def` at any depth is a function, keyed by module and `__qualname__`.
-- A class has bases, methods, nested classes and class-level assignments (`NAME = v`, `NAME: T = v`).
-  A bare `NAME: T` binds nothing.
+- Every `def`, at any depth, is a function keyed by module and `__qualname__`.
 - A qualname defined several times in a module is one function: the union of its definitions.
 - Module-level code is not a function.
+- A class has bases, methods, nested classes and class-level assignments (`NAME = v`, `NAME: T = v`). A bare
+  `NAME: T` binds nothing.
 
 ### 4.3 Names
 
-Resolved innermost scope first: locals and parameters, enclosing functions, module bindings, then through imports
-(all forms, relative imports, re-exports, star imports of scanned modules). `from a import b` is the module `a.b`
-when `a` binds no `b`. A name that leaves the scanned tree resolves to its external dotted path
-(`fastapi.HTTPException`). Chains are bounded.
+- **Lookup order:** locals and parameters, enclosing functions, module bindings, then imports.
+- **Imports:** all forms, relative imports, re-exports, and star imports of scanned modules. `from a import b` is
+  the module `a.b` when `a` binds no `b`.
+- **Outside the tree:** a name that leaves the scanned tree resolves to its external dotted path
+  (`fastapi.HTTPException`).
+- Chains are bounded.
 
 ### 4.4 Error classes
 
-An **error class** has a base that resolves, through scanned classes, to one of `base-classes`. Its
-**linearization** is the class, then its bases depth first, left to right, each once.
+An **error class** has a base that resolves, through scanned classes, to one of `base-classes`.
 
-Status and detail are what the class hands to the base initializer:
+Its **linearization** is the class, then its bases depth first, left to right, each once.
 
-1. **Initializer chain.** In the first class of the linearization that defines `__init__`, find the base-initializer
-   call: `super().__init__(…)`, `super(C, self).__init__(…)` or `<Ancestor>.__init__(self, …)`. If it passes the
-   field (`status_code` / `detail`), the argument decides:
+#### Status and detail
 
-   | Argument | Value |
-   |---|---|
-   | constant (forms below) | that constant |
-   | `self.X`, `cls.X`, `type(self).X`, `self.__class__.X` | class attribute `X` (any name) along the linearization; unbound: unresolved / `null` |
-   | parameter of that `__init__` with a default | status: the default; detail: `null` |
-   | anything else (f-string, local variable, expression) | status: unresolved; detail: `null` |
+Each is what the class passes to the base initializer. Step 1 is tried first; step 2 only when it finds nothing.
 
-   If it does not pass the field, continue with the next class that defines `__init__`. No base-initializer call
-   ends the chain. Only scanned classes are links; a class in `base-classes` is the base initializer. Positional
-   arguments count as `(status_code, detail)` only when the call reaches the base initializer; a call into another
-   scanned `__init__` passes fields by keyword only.
-2. **Class attributes**, when no initializer passes the field: the first of `status-attrs` / `detail-attrs` bound
-   along the linearization, names tried in configured order.
+**Step 1: initializer chain.** Start at the first class in the linearization that defines `__init__`, and find
+its base-initializer call: `super().__init__(…)`, `super(C, self).__init__(…)` or `<Ancestor>.__init__(self, …)`.
 
-- `code`: first of `code-attrs` along the linearization, else derived by `code-style`.
+- The call passes the field (`status_code` / `detail`): the argument decides, per the table below.
+- The call does not pass it: continue with the next class that defines `__init__`.
+- There is no base-initializer call: the chain ends.
+
+| Argument | Value |
+|---|---|
+| a constant (forms below) | that constant |
+| `self.X`, `cls.X`, `type(self).X`, `self.__class__.X` | class attribute `X` (any name) along the linearization; unbound: unresolved / `null` |
+| a parameter of that `__init__` with a default | status: the default; detail: `null` |
+| anything else (f-string, local variable, expression) | status: unresolved; detail: `null` |
+
+Only scanned classes are links; a class in `base-classes` is the base initializer. Positional arguments count as
+`(status_code, detail)` only in a call that reaches the base initializer; a call into another scanned `__init__`
+passes fields by keyword only.
+
+**Step 2: class attributes.** The first of `status-attrs` / `detail-attrs` bound along the linearization, names
+tried in configured order.
+
+```python
+class AppError(HTTPException):
+    STATUS = 500
+    def __init__(self, detail: str = "error"):
+        super().__init__(status_code=self.STATUS, detail=detail)
+
+class Missing(AppError):
+    STATUS = 404        # status 404 (self.STATUS); detail null (a parameter)
+```
+
+#### Constant forms
+
+| Field | Accepted |
+|---|---|
+| status | an integer literal; a dotted name ending in `HTTP_<3 digits>[_WORDS]`; `HTTPStatus.<NAME>`; a name resolving to a module- or class-level constant of these |
+| detail, code | a string literal (concatenation and parentheses included); a name resolving to such a constant |
+
+Anything else, f-strings included, is `null`.
+
+#### Other fields
+
+- `code`: the first of `code-attrs` along the linearization, else derived by `code-style`.
+  `"screaming-snake"` equals `humps.decamelize(name).upper()` of pyhumps 3.8: `OAuthFailed` → `O_AUTH_FAILED`,
+  `HTTPError` → `HTTP_ERROR`.
 - `detail_hint`: set when detail is `null` and the first binding of a `detail-attrs` name is a constant.
-- **Status forms:** integer literal; a dotted name ending in `HTTP_<3 digits>[_WORDS]`; `HTTPStatus.<NAME>`; a name
-  resolving to a module- or class-level constant of these.
-- **Detail and code forms:** string literal (concatenation and parentheses included); a name resolving to such a
-  constant. Anything else, f-strings included, is `null`.
 - A class without a resolvable status is left out (`unresolved-status` diagnostic).
-- `code-style = "screaming-snake"` equals `humps.decamelize(name).upper()` of pyhumps 3.8:
-  `OAuthFailed` → `O_AUTH_FAILED`, `HTTPError` → `HTTP_ERROR`.
 
 ### 4.5 Raise sites
 
-`raise X` / `raise X(...)` in a function adds to its direct set:
+`raise X` / `raise X(...)` in a function adds to its **direct set**:
 
 | `X` | Adds |
 |---|---|
@@ -141,14 +208,21 @@ Status and detail are what the class hands to the base initializer:
 | bare `raise`, or `raise e` of the handler's own name | nothing (a re-raise, 4.7) |
 | anything else | nothing |
 
-Inline errors take status and detail from the `status_code` / `detail` keywords or the first two positionals, in
-the forms of 4.4. A non-constant status drops the site. An omitted detail is the status's reason phrase (CPython
-3.13 `http.HTTPStatus`) for FastAPI/Starlette bases, else `null`; `detail=None` and a status without a phrase are `null`.
+**Inline errors** take status and detail from the `status_code` / `detail` keywords or the first two positionals,
+in the forms of 4.4.
+
+- A non-constant status drops the site.
+- An omitted detail is the status's reason phrase (CPython 3.13 `http.HTTPStatus`) for FastAPI/Starlette bases,
+  else `null`.
+- `detail=None`, and a status without a reason phrase, give `null`.
 
 ### 4.6 Calls
 
-Every call in a function body adds an edge to what the callee resolves to. Calls in lambdas and comprehensions
-belong to the enclosing function. Decorators and parameter defaults are ignored. Unresolved callees are dropped.
+Every call in a function body adds an edge to what the callee resolves to.
+
+- Calls in lambdas and comprehensions belong to the enclosing function.
+- Decorators and parameter defaults are ignored.
+- Unresolved callees are dropped.
 
 | Callee | Resolves to |
 |---|---|
@@ -162,32 +236,66 @@ belong to the enclosing function. Decorators and parameter defaults are ignored.
 | `x(...)`, `with x:`, `async with x:`, `x` typed as `C` | `__call__`, `__enter__`/`__exit__`, `__aenter__`/`__aexit__` |
 | a nested function | that function; a function also calls every function defined directly inside it |
 
-**Types** (used only for receivers) come from: annotations on parameters, assignments and class attributes;
-`x = C(...)` and `with C(...) as x`, also at module level and through imports; `self.attr = …` in `__init__`;
-return annotations of functions, methods, `@property` and `@cached_property`; `await x` is `x`.
+#### Types
+
+Types are used only to resolve receivers (`x` in `x.m()`). They come from:
+
+- annotations on parameters, assignments and class attributes;
+- `x = C(...)` and `with C(...) as x`, also at module level and through imports;
+- `self.attr = …` in `__init__`;
+- return annotations of functions, methods, `@property` and `@cached_property`;
+- `await x`, which has the type of `x`.
 
 Annotations are read through `Optional`, `| None`, `Annotated`, strings and generic subscripts; a union yields each
 member. A module-level type alias (`A = …`, `A: TypeAlias = …`, `type A = …`) stands for what it aliases.
 
-**Context classes.** A method is analysed once per class that exposes it, so `self.step()` in `Base.run` resolves
-along `Sub`'s bases under the key `Sub.run`. The lookup key for an instance is `type(obj).__qualname__`.
+#### Context classes
 
-**Raising parameters.** A function that raises one of its parameters contributes at each call site: the bound
-argument (or the parameter's default) is added to the *caller* when it is an error class, a call of one, or an
-inline base-class call. The contribution sits on the line where the call starts. Pragmas on the `raise` or `def`
-line of the function, and `try` statements and swallowing decorators around the `raise`, filter it for all callers.
+A method is analysed once per class that exposes it. The lookup key for an instance is `type(obj).__qualname__`.
 
-**Call-through.** A call of one of `call-through` adds an edge to its first positional argument. Other function
-references passed as arguments (`add_task(f)`) are not calls.
+```python
+class Base:
+    def run(self):
+        self.step()         # under the key Sub.run, resolves to Sub.step
+
+class Sub(Base):
+    def step(self):
+        raise NotFound()    # so errors(Sub.run) includes NotFound
+```
+
+#### Raising parameters
+
+A function that raises one of its parameters contributes at each call site:
+
+```python
+def fail(error):
+    raise error
+
+def get(key):
+    fail(NotFound())        # NotFound is added to get, on this line
+```
+
+- The bound argument, or the parameter's default, is added to the **caller** when it is an error class, a call of
+  one, or an inline base-class call.
+- The contribution sits on the line where the call starts.
+- Pragmas on the `raise` or `def` line of the raising function, and `try` statements and swallowing decorators
+  around its `raise`, filter the contribution for all callers.
+
+#### Call-through
+
+A call of one of `call-through` adds an edge to its first positional argument. Other function references passed as
+arguments (`add_task(f)`) are not calls.
 
 ### 4.7 Masking
 
-Sites in the **body** of a `try` (not handlers, `else`, `finally`) are guarded by its handlers and by those of
+Sites in the **body** of a `try` (not its handlers, `else` or `finally`) are guarded by its handlers and by those of
 enclosing `try` statements in the same function.
 
-A handler **re-raises** when its body has a bare `raise` or a `raise` of its own name (nested functions excluded);
-otherwise it **swallows**. Handlers decide **in order**: the first one that includes the error either masks it
-(swallow) or lets it through (re-raise). `except*` is `except`.
+- A handler **re-raises** when its body has a bare `raise` or a `raise` of its own name (nested functions
+  excluded). Otherwise it **swallows**.
+- Handlers decide **in order**: the first one that includes an error either masks it (swallows) or lets it through
+  (re-raises).
+- `except*` is `except`.
 
 | Handler catches | Includes |
 |---|---|
@@ -196,16 +304,27 @@ otherwise it **swallows**. Handlers decide **in order**: the first one that incl
 | a tuple | what any member includes |
 | anything else | nothing |
 
+```python
+try:
+    load(key)               # guarded by both handlers
+except NotFound:            # includes NotFound and swallows: masked
+    return None
+except Exception:
+    raise                   # includes everything else, re-raises: passes through
+```
+
 - `with contextlib.suppress(A, B):` is a `try` with one swallowing handler.
 - A raise inside a handler body is an ordinary site, guarded by the enclosing statements only.
-- **Swallowing decorators.** A function decorated with one of `swallowing-decorators` is guarded as a whole by one
+- **Swallowing decorators.** A function decorated with one of `swallowing-decorators` is guarded, as a whole, by one
   swallowing handler. It catches what the decorator's first positional or `exception=` argument names, and
   `Exception` when there is none.
 
 ### 4.8 Ignoring errors
 
-One grammar for `ignore`, pragmas and the Python API; the Rust and Python implementations agree on every input
-(`tests/fixtures/pattern_cases.json`). A pattern is trimmed; a trailing `+` is the subclass flag.
+`ignore`, pragmas and the Python API share one grammar. The Rust and Python implementations agree on every input
+(`tests/fixtures/pattern_cases.json`).
+
+A pattern is trimmed; a trailing `+` is the subclass flag.
 
 | Pattern | Matches |
 |---|---|
@@ -214,13 +333,18 @@ One grammar for `ignore`, pragmas and the Python API; the Rust and Python implem
 | one Python identifier | classes with that name, and errors with that code |
 | identifiers joined by `.` or `:` | the class whose `module.qualname` it is (`:` reads as `.`) |
 
-With `+`, an identifier matches classes only, plus their subclasses; `+` on a status is invalid. Inline errors
-match status patterns only. Anything else is reported (`pattern` diagnostic) and matches nothing.
+- With `+`, an identifier matches classes only, plus their subclasses. `+` on a status is invalid.
+- Inline errors match status patterns only.
+- Anything else is reported (`pattern` diagnostic) and matches nothing.
 
 Pragmas apply to the physical line where a statement or expression starts:
 
-- `# errata: ignore` drops every site on the line; `# errata: ignore[P, Q]` drops matching errors only.
-- On a `def` line, the same applies to everything leaving the function.
+| Comment | Effect |
+|---|---|
+| `# errata: ignore` | drops every site on the line |
+| `# errata: ignore[NotFound, 5xx]` | drops matching errors only |
+
+On a `def` line, the same applies to everything leaving the function.
 
 ### 4.9 Propagation
 
@@ -232,17 +356,16 @@ The least fixed point over the call graph; recursion is an ordinary cycle.
 
 ## 5. Implementation requirements
 
-- **Parallel, bounded.** One file per task on scoped threads with an explicit stack; no global pool; the caller's
-  thread never parses. A file's AST is dropped before the next is parsed; only interned facts survive.
-- **Dense.** Linking and propagation use integer ids and bit sets over strongly connected components.
-- **Guard.** Nesting limits come from the parser's own lexer; a file the guard cannot account for is rejected.
-  The lexer entry points are undocumented upstream, so the adversarial tests gate every parser upgrade.
-- **Deadline** checked in every input-dependent loop.
-- **Limits** (empty map, `limit` diagnostic): `max-files`, 500 000 graph nodes, 5 000 000 edges, 64 MiB of
-  propagation rows, 4 000 000 map pairs. Threads are clamped to the file count and to 64.
-- **Linear.** Name resolution is memoised and cycle-cut per scope and name.
-- **Deterministic** output, whatever the thread count and directory order.
-- **Quiet failure.** No print that panics on a closed stream; the map is written before any summary.
+| Requirement | How |
+|---|---|
+| Parallel, bounded | One file per task on scoped threads with an explicit stack; no global pool; the caller's thread never parses. A file's AST is dropped before the next is parsed; only interned facts survive. |
+| Dense | Linking and propagation use integer ids and bit sets over strongly connected components. |
+| Guard | Nesting limits come from the parser's own lexer; a file the guard cannot account for is rejected. The lexer entry points are undocumented upstream, so the adversarial tests gate every parser upgrade. |
+| Deadline | Checked in every input-dependent loop. |
+| Limits | `max-files`, 500 000 graph nodes, 5 000 000 edges, 64 MiB of propagation rows, 4 000 000 map pairs. Exceeding one gives an empty map and a `limit` diagnostic. Threads are clamped to the file count and to 64. |
+| Linear | Name resolution is memoised and cycle-cut per scope and name. |
+| Deterministic | The same output whatever the thread count and directory order. |
+| Quiet failure | No print that panics on a closed stream; the map is written before any summary. |
 
 ## 6. Python layer
 
@@ -256,19 +379,44 @@ fastapi_errata.setup(app, mode="runtime", ignore=["5xx"])
 
 `setup` wraps `app.openapi` and does nothing else until a schema is built. It never raises.
 
-- **Map source.** `auto` (default): the pre-generated file, else a runtime scan. `prebuilt` / `runtime` force one;
-  `off` or `ERRATA_DISABLE=1` disables. Lookup: `prebuilt=`, `$ERRATA_MAP`, the configured `output`, `errata.json`.
-- **Isolation.** Runtime scans run in a child interpreter (`isolate=True`) killed at the scan budget;
-  `isolate=False` scans in-process.
-- **Join.** Routes are enumerated as FastAPI does for OpenAPI. Each callable in a route's dependency tree becomes a
-  key: functions by `__module__:__qualname__`, instances by their class and `__call__`, bound methods by the class
-  of their object, classes by `__init__`; `partial` and `__wrapped__` are unwrapped.
-- **Patch.** Per status, a response whose schema is the error body (`detail`, plus `code` when there is one; a
-  `const` when constant). Class errors are components named after the class, several per status are `anyOf`, a name
-  clash gets a numeric suffix.
-- **Hand-written responses** are merged, never overwritten: a schema already present, directly or inside a
-  referenced union, is not added again; a `$ref` response is left alone. Schemas are compared by meaning.
-- **Once.** A schema is documented once, under a lock; concurrent callers wait for the finished document.
+**Map source**
+
+| `mode` | Behaviour |
+|---|---|
+| `auto` (default) | the pre-generated file, else a runtime scan |
+| `prebuilt` | the pre-generated file only |
+| `runtime` | a runtime scan only |
+| `off` (or `ERRATA_DISABLE=1`) | disabled |
+
+The pre-generated file is looked up in order: `prebuilt=`, `$ERRATA_MAP`, the configured `output`, `errata.json`.
+
+**Isolation.** Runtime scans run in a child interpreter (`isolate=True`), killed at the scan budget.
+`isolate=False` scans in-process.
+
+**Join.** Routes are enumerated as FastAPI does for OpenAPI. Each callable in a route's dependency tree becomes a
+map key:
+
+| Callable | Key |
+|---|---|
+| function | `__module__:__qualname__` |
+| instance | its class and `__call__` |
+| bound method | the class of its object |
+| class | its `__init__` |
+| `partial`, anything with `__wrapped__` | unwrapped first |
+
+**Patch.** One response per status, whose schema is the error body: `detail`, plus `code` when there is one, as a
+`const` when constant.
+
+- Class errors are components named after the class; a name clash gets a numeric suffix.
+- Several errors under one status become an `anyOf`.
+
+**Hand-written responses** are merged, never overwritten.
+
+- A schema already present, directly or inside a referenced union, is not added again. Schemas are compared by
+  meaning.
+- A `$ref` response is left alone.
+
+**Once.** A schema is documented once, under a lock; concurrent callers wait for the finished document.
 
 ## 7. Configuration
 
@@ -295,7 +443,7 @@ fastapi_errata.setup(app, mode="runtime", ignore=["5xx"])
 
 ## 8. Limits
 
-Not seen:
+**Not seen.** A hand-written `responses=` covers these and is merged:
 
 - dynamic dispatch through untyped values (`getattr`, dictionaries of callables);
 - errors raised outside the scanned tree (middleware, third-party security schemes);
@@ -304,9 +452,7 @@ Not seen:
 - a raising parameter forwarded through another function's parameter;
 - an endpoint wrapped by a decorator without `functools.wraps`.
 
-A hand-written `responses=` covers these and is merged.
-
-Over-reported:
+**Over-reported:**
 
 - value-dependent raises (`if not allow_none: raise NotFound`): use `# errata: ignore[NotFound]` on the call;
 - a `return` inside `finally`, which swallows at runtime;

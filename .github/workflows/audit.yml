@@ -1,0 +1,29 @@
+name: Audit
+
+# A locked crate can be yanked or get a RustSec advisory without any commit here. Checking main daily surfaces that
+# the day it happens, instead of as an unrelated failure on the next pull request (usually dependabot's).
+# GitHub emails a failed scheduled run to whoever last changed the cron line below.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    name: Advisories and yanked crates (cargo-deny)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Same action and deny.toml as ci.yml's supply-chain job, limited to the checks that change without a commit.
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
+        with:
+          command: check
+          arguments: --all-features --locked
+          command-arguments: advisories
